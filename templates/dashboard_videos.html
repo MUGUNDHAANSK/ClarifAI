@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}Video Library - CLARIFAI{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-1">
+                <i class="fas fa-play-circle text-success me-2"></i>Video Library
+            </h1>
+            <p class="text-muted mb-0">Browse educational videos by subject and topic</p>
+        </div>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+        </a>
+    </div>
+
+    <!-- Subject Filter Tabs -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <ul class="nav nav-tabs" id="subjectTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="all-tab" data-bs-toggle="tab" data-bs-target="#all-videos" type="button" role="tab">
+                        <i class="fas fa-th-large me-1"></i>All Videos
+                    </button>
+                </li>
+                {% for subject in subjects %}
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="{{ subject.slug }}-tab" data-bs-toggle="tab" data-bs-target="#{{ subject.slug }}-videos" type="button" role="tab">
+                        <i class="fas fa-{{ subject.icon.split()[1] }} me-1"></i>{{ subject.name }}
+                    </button>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <!-- Video Content -->
+    <div class="tab-content" id="videoTabContent">
+        <!-- All Videos Tab -->
+        <div class="tab-pane fade show active" id="all-videos" role="tabpanel">
+            <div class="video-grid">
+                <div class="row g-4">
+                    <!-- Mock videos for demonstration -->
+                    {% for i in range(12) %}
+                    <div class="col-lg-3 col-md-4 col-sm-6">
+                        <div class="video-card bg-white rounded-3 shadow-sm overflow-hidden h-100">
+                            <div class="video-thumbnail position-relative">
+                                <img src="https://img.youtube.com/vi/dQw4w9WgXcQ/maxresdefault.jpg" class="w-100" alt="Video thumbnail">
+                                <div class="video-duration position-absolute bottom-0 end-0 bg-dark text-white px-2 py-1 m-2 rounded">
+                                    <small>12:34</small>
+                                </div>
+                                <div class="play-overlay position-absolute top-50 start-50 translate-middle">
+                                    <i class="fas fa-play-circle fa-3x text-white opacity-75"></i>
+                                </div>
+                            </div>
+                            <div class="p-3">
+                                <h6 class="fw-bold mb-2 line-clamp-2">
+                                    Introduction to Python Programming for Beginners
+                                </h6>
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="badge bg-primary">Python</span>
+                                    <small class="text-muted">CS Dojo</small>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <small class="text-muted">
+                                        <i class="fas fa-eye me-1"></i>1.2M views
+                                    </small>
+                                    <small class="text-muted">
+                                        <i class="fas fa-calendar me-1"></i>2 days ago
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Subject-specific tabs -->
+        {% for subject in subjects %}
+        <div class="tab-pane fade" id="{{ subject.slug }}-videos" role="tabpanel">
+            <div class="video-grid">
+                <div class="row g-4">
+                    {% for i in range(8, 15) %}
+                    <div class="col-lg-3 col-md-4 col-sm-6">
+                        <div class="video-card bg-white rounded-3 shadow-sm overflow-hidden h-100">
+                            <div class="video-thumbnail position-relative">
+                                <img src="https://img.youtube.com/vi/dQw4w9WgXcQ/maxresdefault.jpg" class="w-100" alt="Video thumbnail">
+                                <div class="video-duration position-absolute bottom-0 end-0 bg-dark text-white px-2 py-1 m-2 rounded">
+                                    <small>{{ i }}:{{ 30 + i }}</small>
+                                </div>
+                                <div class="play-overlay position-absolute top-50 start-50 translate-middle">
+                                    <i class="fas fa-play-circle fa-3x text-white opacity-75"></i>
+                                </div>
+                            </div>
+                            <div class="p-3">
+                                <h6 class="fw-bold mb-2 line-clamp-2">
+                                    {{ subject.name }} Tutorial - Part {{ i - 7 }}
+                                </h6>
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="badge bg-{{ subject.color }}">{{ subject.name }}</span>
+                                    <small class="text-muted">Expert Tutor</small>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <small class="text-muted">
+                                        <i class="fas fa-eye me-1"></i>{{ 100 + i*10 }}K views
+                                    </small>
+                                    <small class="text-muted">
+                                        <i class="fas fa-calendar me-1"></i>{{ i }} days ago
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    <div class="d-flex justify-content-center mt-5">
+        <nav aria-label="Video pagination">
+            <ul class="pagination">
+                <li class="page-item disabled">
+                    <a class="page-link" href="#" tabindex="-1">Previous</a>
+                </li>
+                <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                <li class="page-item"><a class="page-link" href="#">2</a></li>
+                <li class="page-item"><a class="page-link" href="#">3</a></li>
+                <li class="page-item">
+                    <a class="page-link" href="#">Next</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Video card click handler
+document.addEventListener('DOMContentLoaded', function() {
+    const videoCards = document.querySelectorAll('.video-card');
+
+    videoCards.forEach(card => {
+        card.addEventListener('click', function() {
+            // In a real implementation, this would open the video player
+            alert('Video player would open here!');
+        });
+    });
+
+    // Tab change handler
+    const tabs = document.querySelectorAll('#subjectTabs .nav-link');
+    tabs.forEach(tab => {
+        tab.addEventListener('shown.bs.tab', function(event) {
+            // Load videos for the selected subject
+            console.log('Tab changed to:', event.target.id);
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,983 @@
+{% extends "base.html" %}
+
+{% block title %}AI Chat - CLARIFAI{% endblock %}
+
+{% block extra_head %}
+<style>
+    .chat-container {
+        height: calc(100vh - 200px);
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .chat-messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 20px;
+        background: #f8f9fa;
+        border-radius: 10px;
+        margin-bottom: 20px;
+    }
+    
+    .message {
+        margin-bottom: 20px;
+        display: flex;
+        align-items: flex-start;
+    }
+    
+    .message.user {
+        justify-content: flex-end;
+    }
+    
+    .message-content {
+        max-width: 70%;
+        padding: 15px 20px;
+        border-radius: 20px;
+        position: relative;
+    }
+    
+    .message.user .message-content {
+        background: #007bff;
+        color: white;
+        border-bottom-right-radius: 5px;
+    }
+    
+    .message.bot .message-content {
+        background: white;
+        color: #333;
+        border: 1px solid #e9ecef;
+        border-bottom-left-radius: 5px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    
+    .message-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 10px;
+        font-size: 18px;
+    }
+    
+    .message.user .message-avatar {
+        background: #007bff;
+        color: white;
+        order: 2;
+    }
+    
+    .message.bot .message-avatar {
+        background: #28a745;
+        color: white;
+    }
+    
+    .chat-input-area {
+        background: white;
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+    }
+    
+    .typing-indicator {
+        display: none;
+        padding: 10px 20px;
+        background: #e9ecef;
+        border-radius: 20px;
+        margin: 10px 0;
+        width: fit-content;
+    }
+    
+    .typing-dots {
+        display: inline-flex;
+        gap: 4px;
+    }
+    
+    .typing-dots span {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #6c757d;
+        animation: typing 1.4s infinite ease-in-out;
+    }
+    
+    .typing-dots span:nth-child(1) { animation-delay: -0.32s; }
+    .typing-dots span:nth-child(2) { animation-delay: -0.16s; }
+    
+    @keyframes typing {
+        0%, 80%, 100% { transform: scale(0); opacity: 0.5; }
+        40% { transform: scale(1); opacity: 1; }
+    }
+    
+    .youtube-videos {
+        margin-top: 15px;
+    }
+    
+    .youtube-video {
+        display: flex;
+        align-items: center;
+        padding: 10px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        margin-bottom: 8px;
+        text-decoration: none;
+        color: inherit;
+        transition: background-color 0.3s;
+    }
+    
+    .youtube-video:hover {
+        background: #e9ecef;
+        text-decoration: none;
+        color: inherit;
+    }
+    
+    .youtube-thumbnail {
+        width: 60px;
+        height: 45px;
+        border-radius: 4px;
+        margin-right: 10px;
+        object-fit: cover;
+    }
+    
+    .file-preview {
+        background: #e3f2fd;
+        border: 1px solid #bbdefb;
+        border-radius: 8px;
+        padding: 10px;
+        margin-bottom: 10px;
+        display: none;
+    }
+    
+    .voice-controls {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+    
+    .speaking-indicator {
+        color: #28a745;
+        animation: pulse 1s infinite;
+    }
+    
+    .chat-history-container {
+        height: calc(100vh - 200px);
+        overflow-y: auto;
+    }
+    
+    .chat-sessions-list {
+        max-height: calc(100vh - 250px);
+        overflow-y: auto;
+    }
+    
+    .session-card {
+        background: white;
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 10px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .session-card:hover {
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        border-color: #007bff;
+    }
+    
+    .session-title {
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 5px;
+    }
+    
+    .session-meta {
+        font-size: 0.875rem;
+        color: #6c757d;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .session-messages {
+        max-height: calc(100vh - 200px);
+        overflow-y: auto;
+    }
+    
+    .session-messages-content {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 20px;
+    }
+    
+    .history-message {
+        margin-bottom: 20px;
+        display: flex;
+        align-items: flex-start;
+    }
+    
+    .history-message.user {
+        justify-content: flex-end;
+    }
+    
+    .history-message-content {
+        max-width: 70%;
+        padding: 12px 16px;
+        border-radius: 16px;
+        position: relative;
+    }
+    
+    .history-message.user .history-message-content {
+        background: #007bff;
+        color: white;
+        border-bottom-right-radius: 5px;
+    }
+    
+    .history-message.bot .history-message-content {
+        background: white;
+        color: #333;
+        border: 1px solid #e9ecef;
+        border-bottom-left-radius: 5px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    
+    .history-message-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 8px;
+        font-size: 14px;
+    }
+    
+    .history-message.user .history-message-avatar {
+        background: #007bff;
+        color: white;
+        order: 2;
+    }
+    
+    .history-message.bot .history-message-avatar {
+        background: #28a745;
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 mb-0">
+                    <i class="fas fa-robot me-2 text-primary"></i>AI Study Assistant
+                </h1>
+                <div class="d-flex gap-2">
+                    <!-- Chat Tabs -->
+                    <ul class="nav nav-pills" id="chatTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="current-tab" data-bs-toggle="pill" data-bs-target="#current-chat" type="button" role="tab">
+                                <i class="fas fa-comments me-1"></i>Current Chat
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="history-tab" data-bs-toggle="pill" data-bs-target="#chat-history" type="button" role="tab">
+                                <i class="fas fa-history me-1"></i>Chat History
+                            </button>
+                        </li>
+                    </ul>
+                    
+                    <button class="btn btn-outline-primary btn-sm" onclick="clearChat()">
+                        <i class="fas fa-trash me-1"></i>Clear Chat
+                    </button>
+                    <button class="btn btn-outline-success btn-sm" onclick="toggleVoice()">
+                        <i class="fas fa-microphone me-1"></i>Voice Input
+                    </button>
+                    <button class="btn btn-outline-info btn-sm" onclick="toggleAutoRead()" id="autoReadBtn">
+                        <i class="fas fa-volume-up me-1"></i>Auto Read
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-12">
+            <div class="tab-content" id="chatTabsContent">
+                <!-- Current Chat Tab -->
+                <div class="tab-pane fade show active" id="current-chat" role="tabpanel">
+                    <div class="chat-container">
+                        <!-- Chat Messages -->
+                        <div class="chat-messages" id="chatMessages">
+                            <div class="message bot">
+                                <div class="message-avatar">
+                                    <i class="fas fa-robot"></i>
+                                </div>
+                                <div class="message-content">
+                                    <p class="mb-0">Hello! I'm your AI study assistant. I'm here to help you learn and understand any topic. You can:</p>
+                                    <ul class="mb-0 mt-2">
+                                        <li>Ask me questions about any subject</li>
+                                        <li>Upload study materials (PDFs, documents, images)</li>
+                                        <li>Get step-by-step explanations</li>
+                                        <li>Find relevant YouTube videos</li>
+                                    </ul>
+                                    <p class="mb-0 mt-2">What would you like to learn today?</p>
+                                    <button class="btn btn-sm btn-outline-secondary mt-2" onclick="speakText('Hello! I am your AI study assistant. I am here to help you learn and understand any topic.')">
+                                        <i class="fas fa-volume-up me-1"></i>Read Aloud
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="typing-indicator" id="typingIndicator">
+                                <div class="message bot">
+                                    <div class="message-avatar">
+                                        <i class="fas fa-robot"></i>
+                                    </div>
+                                    <div class="message-content">
+                                        <div class="typing-dots">
+                                            <span></span>
+                                            <span></span>
+                                            <span></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Chat Input -->
+                        <div class="chat-input-area">
+                            <!-- File Preview -->
+                            <div class="file-preview" id="filePreview">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <i class="fas fa-file me-2"></i>
+                                        <span id="fileName"></span>
+                                    </div>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="removeFile()">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Voice Controls -->
+                            <div class="voice-controls" id="voiceControls" style="display: none;">
+                                <i class="fas fa-microphone speaking-indicator"></i>
+                                <span>Listening... Speak now</span>
+                                <button class="btn btn-sm btn-outline-danger" onclick="stopListening()">Stop</button>
+                            </div>
+                            
+                            <!-- Message Input -->
+                            <div class="input-group">
+                                <!-- Upload Button with Dropdown -->
+                                <div class="input-group-prepend">
+                                    <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" href="#" onclick="document.getElementById('fileInput').click(); return false;">
+                                            <i class="fas fa-file me-2"></i>Upload File
+                                        </a></li>
+                                        <li><a class="dropdown-item" href="#" onclick="document.getElementById('imageInput').click(); return false;">
+                                            <i class="fas fa-image me-2"></i>Upload Image
+                                        </a></li>
+                                        <li><a class="dropdown-item" href="#" onclick="document.getElementById('folderInput').click(); return false;">
+                                            <i class="fas fa-folder me-2"></i>Upload Folder
+                                        </a></li>
+                                    </ul>
+                                    <!-- Hidden file inputs -->
+                                    <input type="file" id="fileInput" class="d-none" accept=".pdf,.docx,.pptx,.txt">
+                                    <input type="file" id="imageInput" class="d-none" accept="image/*">
+                                    <input type="file" id="folderInput" class="d-none" webkitdirectory>
+                                </div>
+                                
+                                <input type="text" class="form-control form-control-lg" id="messageInput" 
+                                       placeholder="Ask me anything about your studies..." 
+                                       onkeypress="handleKeyPress(event)">
+                                
+                                <button class="btn btn-primary btn-lg" onclick="sendMessage()">
+                                    <i class="fas fa-paper-plane"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Chat History Tab -->
+                <div class="tab-pane fade" id="chat-history" role="tabpanel">
+                    <div class="chat-history-container">
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h5 class="mb-0">Your Chat Sessions</h5>
+                                    <button class="btn btn-outline-primary btn-sm" onclick="loadChatHistory()">
+                                        <i class="fas fa-sync me-1"></i>Refresh
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div id="chatSessions" class="chat-sessions-list">
+                            <div class="text-center text-muted">
+                                <i class="fas fa-spinner fa-spin fa-2x mb-3"></i>
+                                <p>Loading chat history...</p>
+                            </div>
+                        </div>
+                        
+                        <div id="sessionMessages" class="session-messages" style="display: none;">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <button class="btn btn-outline-secondary btn-sm" onclick="backToSessions()">
+                                    <i class="fas fa-arrow-left me-1"></i>Back to Sessions
+                                </button>
+                                <button class="btn btn-outline-danger btn-sm" onclick="deleteCurrentSession()">
+                                    <i class="fas fa-trash me-1"></i>Delete Session
+                                </button>
+                            </div>
+                            <div id="sessionMessagesContent" class="session-messages-content">
+                                <!-- Messages will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+let selectedFile = null;
+let isVoiceEnabled = false;
+let isAutoReadEnabled = false;
+let currentSpeech = null;
+let recognition = null;
+let currentSessionId = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+    const fileInput = document.getElementById('fileInput');
+    const imageInput = document.getElementById('imageInput');
+    const folderInput = document.getElementById('folderInput');
+    
+    fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+            handleFileSelect(e.target.files[0]);
+        }
+    });
+    
+    imageInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+            handleFileSelect(e.target.files[0]);
+        }
+    });
+    
+    folderInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+            handleFolderSelect(e.target.files);
+        }
+    });
+    
+    scrollToBottom();
+    initializeSpeech();
+    
+    // Load chat history when history tab is shown
+    document.getElementById('history-tab').addEventListener('shown.bs.tab', function() {
+        loadChatHistory();
+    });
+    
+    // Handle read aloud button clicks
+    document.addEventListener('click', function(event) {
+        if (event.target.classList.contains('read-aloud-btn') || event.target.closest('.read-aloud-btn')) {
+            const button = event.target.classList.contains('read-aloud-btn') ? event.target : event.target.closest('.read-aloud-btn');
+            const content = atob(button.getAttribute('data-content'));
+            speakText(content);
+        }
+    });
+});
+
+function initializeSpeech() {
+    if ('speechSynthesis' in window) {
+        console.log('Speech synthesis supported');
+    }
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+        console.log('Speech recognition supported');
+    }
+}
+
+function handleFileSelect(file) {
+    selectedFile = file;
+    document.getElementById('fileName').textContent = file.name;
+    document.getElementById('filePreview').style.display = 'block';
+}
+
+function handleFolderSelect(files) {
+    if (files.length > 0) {
+        selectedFile = files[0];
+        document.getElementById('fileName').textContent = files.length + ' files selected';
+        document.getElementById('filePreview').style.display = 'block';
+    }
+}
+
+function removeFile() {
+    selectedFile = null;
+    document.getElementById('filePreview').style.display = 'none';
+    document.getElementById('fileInput').value = '';
+    document.getElementById('imageInput').value = '';
+    document.getElementById('folderInput').value = '';
+}
+
+function handleKeyPress(event) {
+    if (event.key === 'Enter') {
+        sendMessage();
+    }
+}
+
+async function sendMessage() {
+    const messageInput = document.getElementById('messageInput');
+    const message = messageInput.value.trim();
+    
+    if (!message && !selectedFile) return;
+    
+    if (message) {
+        addMessage(message, 'user');
+        messageInput.value = '';
+    }
+    
+    showTypingIndicator();
+    
+    try {
+        if (selectedFile) {
+            await uploadFile();
+        }
+        
+        if (message) {
+            await sendChatMessage(message);
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        console.error('Error details:', error.message, error.stack);
+        addMessage('Sorry, I encountered an error. Please try again.', 'bot');
+    } finally {
+        hideTypingIndicator();
+    }
+}
+
+async function uploadFile() {
+    if (!selectedFile) {
+        alert('Please select a file first');
+        return;
+    }
+    
+    const formData = new FormData();
+    formData.append('file', selectedFile);
+    
+    console.log('Uploading file:', selectedFile.name, 'Size:', selectedFile.size, 'Type:', selectedFile.type);
+    
+    // Show uploading status
+    showTypingIndicator();
+    
+    try {
+        const response = await fetch('/api/upload', {
+            method: 'POST',
+            body: formData
+        });
+        
+        console.log('Upload response status:', response.status);
+        
+        const result = await response.json();
+        console.log('Upload result:', result);
+        
+        hideTypingIndicator();
+        
+        if (response.ok && result.success) {
+            addMessage('📎 Uploaded: ' + selectedFile.name, 'user');
+            addMessage('✅ ' + result.message + '\n\n📄 Content Preview:\n' + result.content_preview, 'bot');
+            showPointsEarned(result.points_earned || 0);
+            removeFile();
+        } else {
+            const errorMsg = result.error || 'Upload failed';
+            console.error('Upload failed:', errorMsg);
+            addMessage('❌ Upload failed: ' + errorMsg, 'bot');
+        }
+    } catch (error) {
+        console.error('Upload error:', error);
+        hideTypingIndicator();
+        addMessage('❌ Upload failed: ' + error.message, 'bot');
+    }
+}
+
+async function sendChatMessage(message) {
+    try {
+        const response = await fetch('/api/chat', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ message: message })
+        });
+        
+        if (!response.ok) {
+            const errorText = await response.text();
+            console.error('Server error:', response.status, errorText);
+            throw new Error(`Server error: ${response.status}`);
+        }
+        
+        const result = await response.json();
+        
+        if (result.error) {
+            throw new Error(result.error);
+        }
+        
+        addMessage(result.message, 'bot', result.youtube_videos);
+        showPointsEarned(result.points_earned || 0);
+        
+        if (isAutoReadEnabled) {
+            speakText(result.message);
+        }
+    } catch (error) {
+        console.error('sendChatMessage error:', error);
+        throw error;
+    }
+}
+
+function addMessage(content, sender, youtubeVideos) {
+    const chatMessages = document.getElementById('chatMessages');
+    const messageDiv = document.createElement('div');
+    messageDiv.className = 'message ' + sender;
+    
+    const avatar = sender === 'user' ? '<i class="fas fa-user"></i>' : '<i class="fas fa-robot"></i>';
+    
+    let youtubeHtml = '';
+    if (youtubeVideos && youtubeVideos.length > 0) {
+        youtubeHtml = '<div class="youtube-videos"><h6><i class="fab fa-youtube text-danger me-2"></i>Related Videos:</h6>';
+        youtubeVideos.forEach(video => {
+            youtubeHtml += '<a href="' + video.url + '" target="_blank" class="youtube-video">';
+            youtubeHtml += '<img src="' + video.thumbnail + '" alt="Thumbnail" class="youtube-thumbnail">';
+            youtubeHtml += '<div><div class="fw-semibold">' + video.title + '</div>';
+            youtubeHtml += '<small class="text-muted">' + video.channel + '</small></div></a>';
+        });
+        youtubeHtml += '</div>';
+    }
+    
+    let readAloudButton = '';
+    if (sender === 'bot') {
+        try {
+            const safeContent = content.replace(/[^\x00-\x7F]/g, ''); // Remove non-ASCII characters
+            readAloudButton = '<button class="btn btn-sm btn-outline-secondary mt-2 read-aloud-btn" data-content="' + btoa(encodeURIComponent(safeContent)) + '"><i class="fas fa-volume-up me-1"></i>Read Aloud</button>';
+        } catch (e) {
+            // Fallback for btoa encoding issues
+            readAloudButton = '<button class="btn btn-sm btn-outline-secondary mt-2 read-aloud-btn" onclick="speakText(\'' + content.replace(/'/g, '\\\'').replace(/"/g, '\\"') + '\')"><i class="fas fa-volume-up me-1"></i>Read Aloud</button>';
+        }
+    }
+    
+    messageDiv.innerHTML = '<div class="message-avatar">' + avatar + '</div>' +
+        '<div class="message-content">' +
+        '<div style="white-space: pre-wrap;">' + content + '</div>' +
+        youtubeHtml + readAloudButton + '</div>';
+    
+    const typingIndicator = document.getElementById('typingIndicator');
+    chatMessages.insertBefore(messageDiv, typingIndicator);
+    
+    scrollToBottom();
+}
+
+function showTypingIndicator() {
+    document.getElementById('typingIndicator').style.display = 'block';
+    scrollToBottom();
+}
+
+function hideTypingIndicator() {
+    document.getElementById('typingIndicator').style.display = 'none';
+}
+
+function scrollToBottom() {
+    const chatMessages = document.getElementById('chatMessages');
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function clearChat() {
+    const chatMessages = document.getElementById('chatMessages');
+    const messages = chatMessages.querySelectorAll('.message');
+    
+    for (let i = 1; i < messages.length - 1; i++) {
+        messages[i].remove();
+    }
+}
+
+function toggleVoice() {
+    if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+        alert('Speech recognition is not supported in your browser.');
+        return;
+    }
+    
+    isVoiceEnabled = !isVoiceEnabled;
+    const button = event.target.closest('button');
+    
+    if (isVoiceEnabled) {
+        button.innerHTML = '<i class="fas fa-microphone-slash me-1"></i>Stop Voice';
+        button.classList.remove('btn-outline-success');
+        button.classList.add('btn-danger');
+        startVoiceRecognition();
+    } else {
+        button.innerHTML = '<i class="fas fa-microphone me-1"></i>Voice Input';
+        button.classList.remove('btn-danger');
+        button.classList.add('btn-outline-success');
+        stopVoiceRecognition();
+    }
+}
+
+function startVoiceRecognition() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    recognition = new SpeechRecognition();
+    
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.lang = 'en-US';
+    
+    recognition.onstart = function() {
+        document.getElementById('voiceControls').style.display = 'flex';
+    };
+    
+    recognition.onresult = function(event) {
+        const transcript = event.results[0][0].transcript;
+        document.getElementById('messageInput').value = transcript;
+        document.getElementById('voiceControls').style.display = 'none';
+        
+        setTimeout(() => {
+            sendMessage();
+        }, 500);
+    };
+    
+    recognition.onerror = function(event) {
+        console.error('Speech recognition error:', event.error);
+        document.getElementById('voiceControls').style.display = 'none';
+        toggleVoice();
+    };
+    
+    recognition.onend = function() {
+        document.getElementById('voiceControls').style.display = 'none';
+        if (isVoiceEnabled) {
+            toggleVoice();
+        }
+    };
+    
+    recognition.start();
+}
+
+function stopVoiceRecognition() {
+    if (recognition) {
+        recognition.stop();
+        recognition = null;
+    }
+    document.getElementById('voiceControls').style.display = 'none';
+}
+
+function stopListening() {
+    toggleVoice();
+}
+
+function toggleAutoRead() {
+    isAutoReadEnabled = !isAutoReadEnabled;
+    const button = document.getElementById('autoReadBtn');
+    
+    if (isAutoReadEnabled) {
+        button.innerHTML = '<i class="fas fa-volume-mute me-1"></i>Auto Read ON';
+        button.classList.remove('btn-outline-info');
+        button.classList.add('btn-info');
+    } else {
+        button.innerHTML = '<i class="fas fa-volume-up me-1"></i>Auto Read';
+        button.classList.remove('btn-info');
+        button.classList.add('btn-outline-info');
+        
+        if (currentSpeech) {
+            speechSynthesis.cancel();
+            currentSpeech = null;
+        }
+    }
+}
+
+function speakText(text) {
+    if (!('speechSynthesis' in window)) {
+        alert('Text-to-speech is not supported in your browser.');
+        return;
+    }
+    
+    speechSynthesis.cancel();
+    
+    const cleanText = text.replace(/[#*`]/g, '').replace(/\n+/g, '. ');
+    
+    currentSpeech = new SpeechSynthesisUtterance(cleanText);
+    currentSpeech.rate = 0.9;
+    currentSpeech.pitch = 1;
+    currentSpeech.volume = 0.8;
+    
+    const voices = speechSynthesis.getVoices();
+    const preferredVoice = voices.find(voice => 
+        voice.lang.startsWith('en') && 
+        (voice.name.includes('Google') || voice.name.includes('Microsoft'))
+    );
+    
+    if (preferredVoice) {
+        currentSpeech.voice = preferredVoice;
+    }
+    
+    currentSpeech.onend = function() {
+        currentSpeech = null;
+    };
+    
+    currentSpeech.onerror = function(event) {
+        console.error('Speech synthesis error:', event.error);
+        currentSpeech = null;
+    };
+    
+    speechSynthesis.speak(currentSpeech);
+}
+
+function showPointsEarned(points) {
+    if (points > 0) {
+        const notification = document.createElement('div');
+        notification.className = 'alert alert-success alert-dismissible fade show position-fixed';
+        notification.style.cssText = 'top: 100px; right: 20px; z-index: 1050; min-width: 200px;';
+        notification.innerHTML = '<i class="fas fa-star me-2"></i>+' + points + ' points earned!' +
+            '<button type="button" class="btn-close" data-bs-dismiss="alert"></button>';
+        
+        document.body.appendChild(notification);
+        
+        setTimeout(() => {
+            if (notification.parentNode) {
+                notification.remove();
+            }
+        }, 3000);
+    }
+}
+
+function loadChatHistory() {
+    const chatSessions = document.getElementById('chatSessions');
+    chatSessions.innerHTML = '<div class="text-center text-muted"><i class="fas fa-spinner fa-spin fa-2x mb-3"></i><p>Loading chat history...</p></div>';
+    
+    fetch('/api/chat-sessions')
+        .then(response => response.json())
+        .then(data => {
+            displayChatSessions(data.sessions);
+        })
+        .catch(error => {
+            console.error('Error loading chat history:', error);
+            chatSessions.innerHTML = '<div class="text-center text-danger"><i class="fas fa-exclamation-triangle fa-2x mb-3"></i><p>Failed to load chat history</p></div>';
+        });
+}
+
+function displayChatSessions(sessions) {
+    const chatSessions = document.getElementById('chatSessions');
+    
+    if (sessions.length === 0) {
+        chatSessions.innerHTML = '<div class="text-center text-muted"><i class="fas fa-comment-slash fa-2x mb-3"></i><p>No chat sessions found</p></div>';
+        return;
+    }
+    
+    chatSessions.innerHTML = '';
+    
+    sessions.forEach(session => {
+        const sessionCard = document.createElement('div');
+        sessionCard.className = 'session-card';
+        sessionCard.onclick = () => loadSessionMessages(session.session_id);
+        
+        const lastMessageTime = new Date(session.last_message_time).toLocaleDateString();
+        
+        sessionCard.innerHTML = `
+            <div class="session-title">${session.title}</div>
+            <div class="session-meta">
+                <span><i class="fas fa-comments me-1"></i>${session.message_count} messages</span>
+                <span><i class="fas fa-clock me-1"></i>${lastMessageTime}</span>
+            </div>
+        `;
+        
+        chatSessions.appendChild(sessionCard);
+    });
+}
+
+function loadSessionMessages(sessionId) {
+    currentSessionId = sessionId;
+    document.getElementById('chatSessions').style.display = 'none';
+    document.getElementById('sessionMessages').style.display = 'block';
+    
+    const content = document.getElementById('sessionMessagesContent');
+    content.innerHTML = '<div class="text-center text-muted"><i class="fas fa-spinner fa-spin fa-2x mb-3"></i><p>Loading messages...</p></div>';
+    
+    fetch(`/api/chat-history?session_id=${sessionId}`)
+        .then(response => response.json())
+        .then(data => {
+            displaySessionMessages(data.messages);
+        })
+        .catch(error => {
+            console.error('Error loading session messages:', error);
+            content.innerHTML = '<div class="text-center text-danger"><i class="fas fa-exclamation-triangle fa-2x mb-3"></i><p>Failed to load messages</p></div>';
+        });
+}
+
+function displaySessionMessages(messages) {
+    const content = document.getElementById('sessionMessagesContent');
+    content.innerHTML = '';
+    
+    if (messages.length === 0) {
+        content.innerHTML = '<div class="text-center text-muted"><i class="fas fa-comment-slash fa-2x mb-3"></i><p>No messages in this session</p></div>';
+        return;
+    }
+    
+    messages.forEach(message => {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = 'history-message ' + message.type;
+        
+        const avatar = message.type === 'user' ? '<i class="fas fa-user"></i>' : '<i class="fas fa-robot"></i>';
+        const timestamp = new Date(message.timestamp).toLocaleString();
+        
+        messageDiv.innerHTML = `
+            <div class="history-message-avatar">${avatar}</div>
+            <div class="history-message-content">
+                <div style="white-space: pre-wrap;">${message.content}</div>
+                <small class="text-muted mt-1">${timestamp}</small>
+            </div>
+        `;
+        
+        content.appendChild(messageDiv);
+    });
+    
+    // Scroll to bottom
+    content.scrollTop = content.scrollHeight;
+}
+
+function backToSessions() {
+    document.getElementById('sessionMessages').style.display = 'none';
+    document.getElementById('chatSessions').style.display = 'block';
+    currentSessionId = null;
+}
+
+function deleteCurrentSession() {
+    if (!currentSessionId) return;
+    
+    if (!confirm('Are you sure you want to delete this entire chat session? This action cannot be undone.')) {
+        return;
+    }
+    
+    // Get all messages in the session and delete them one by one
+    fetch(`/api/chat-history?session_id=${currentSessionId}`)
+        .then(response => response.json())
+        .then(data => {
+            const deletePromises = data.messages.map(message => 
+                fetch(`/api/chat-history/${message.id}`, { method: 'DELETE' })
+            );
+            
+            return Promise.all(deletePromises);
+        })
+        .then(() => {
+            alert('Chat session deleted successfully');
+            backToSessions();
+            loadChatHistory();
+        })
+        .catch(error => {
+            console.error('Error deleting session:', error);
+            alert('Failed to delete chat session');
+        });
+}
+
+</script>
+{% endblock %}

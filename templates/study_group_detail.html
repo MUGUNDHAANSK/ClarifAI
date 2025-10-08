@@ -1,0 +1,320 @@
+{% extends "base.html" %}
+
+{% block title %}{{ group.name }} - CLARIFAI{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('study_groups') }}">Study Groups</a></li>
+                    <li class="breadcrumb-item active">{{ group.name }}</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Group Overview -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">{{ group.name }}</h4>
+                        {% if membership %}
+                        <span class="badge bg-success">Member</span>
+                        {% elif group.is_public %}
+                        <button class="btn btn-primary" onclick="joinGroup()">Join Group</button>
+                        {% else %}
+                        <button class="btn btn-outline-secondary" disabled>Private Group</button>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">{{ group.description }}</p>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-3">
+                            <small class="text-muted">
+                                <i class="fas fa-users"></i> {{ group.members|length }} members
+                            </small>
+                        </div>
+                        <div class="col-md-3">
+                            <small class="text-muted">
+                                <i class="fas fa-book"></i> {{ group.subject.name }}
+                            </small>
+                        </div>
+                        <div class="col-md-3">
+                            <small class="text-muted">
+                                <i class="fas fa-{{ 'globe' if group.is_public else 'lock' }}"></i>
+                                {{ 'Public' if group.is_public else 'Private' }}
+                            </small>
+                        </div>
+                        <div class="col-md-3">
+                            <small class="text-muted">
+                                <i class="fas fa-calendar"></i> Created {{ group.created_at.strftime('%b %d, %Y') }}
+                            </small>
+                        </div>
+                    </div>
+
+                    {% if group.tags %}
+                    <div class="mb-3">
+                        <h6 class="small text-muted mb-2">Tags</h6>
+                        <div class="d-flex flex-wrap gap-2">
+                            {% for tag in group.tags %}
+                            <span class="badge bg-light text-dark">{{ tag }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Group Goals -->
+            {% if group.goals %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Group Goals</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        {% for goal in group.goals %}
+                        <li class="mb-2">
+                            <i class="fas fa-target text-primary me-2"></i>{{ goal }}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Group Activities -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Recent Activities</h5>
+                </div>
+                <div class="card-body">
+                    {% if group.activities %}
+                        {% for activity in group.activities[:10] %}
+                        <div class="d-flex align-items-center mb-3 p-2 border rounded">
+                            <div class="me-3">
+                                <i class="fas fa-{{ 'comment' if activity.type == 'discussion' else 'file' if activity.type == 'resource' else 'calendar' if activity.type == 'session' else 'trophy' if activity.type == 'achievement' else 'user' }} text-primary"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1">{{ activity.title }}</h6>
+                                <p class="small text-muted mb-1">{{ activity.description }}</p>
+                                <small class="text-muted">
+                                    <i class="fas fa-user"></i> {{ activity.user.username }} • 
+                                    <i class="fas fa-clock"></i> {{ activity.created_at.strftime('%b %d, %Y %I:%M %p') }}
+                                </small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted text-center">No recent activities yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Group Discussions -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Discussions</h5>
+                        {% if membership %}
+                        <button class="btn btn-sm btn-primary" onclick="startDiscussion()">Start Discussion</button>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if group.discussions %}
+                        {% for discussion in group.discussions[:5] %}
+                        <div class="mb-3 p-3 border rounded">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h6 class="mb-1">{{ discussion.title }}</h6>
+                                <small class="text-muted">{{ discussion.created_at.strftime('%b %d') }}</small>
+                            </div>
+                            <p class="small text-muted mb-2">{{ discussion.content[:150] }}{% if discussion.content|length > 150 %}...{% endif %}</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">
+                                    <i class="fas fa-user"></i> {{ discussion.user.username }} • 
+                                    <i class="fas fa-comments"></i> {{ discussion.replies|length }} replies
+                                </small>
+                                <button class="btn btn-sm btn-outline-primary" onclick="viewDiscussion({{ discussion.id }})">
+                                    View Discussion
+                                </button>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted text-center">No discussions yet. Be the first to start one!</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <!-- Group Members -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Group Members ({{ group.members|length }})</h5>
+                </div>
+                <div class="card-body">
+                    {% for member in group.members[:10] %}
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="me-3">
+                            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" 
+                                 style="width: 40px; height: 40px;">
+                                {{ member.user.username[0].upper() }}
+                            </div>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h6 class="mb-1">{{ member.user.username }}</h6>
+                            <small class="text-muted">
+                                {% if member.role == 'admin' %}
+                                <i class="fas fa-crown text-warning"></i> Admin
+                                {% elif member.role == 'moderator' %}
+                                <i class="fas fa-shield-alt text-info"></i> Moderator
+                                {% else %}
+                                <i class="fas fa-user text-secondary"></i> Member
+                                {% endif %}
+                            </small>
+                        </div>
+                        <div>
+                            <small class="text-muted">{{ member.joined_at.strftime('%b %d') }}</small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    {% if group.members|length > 10 %}
+                    <div class="text-center">
+                        <button class="btn btn-sm btn-outline-primary">View All Members</button>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Group Resources -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Shared Resources</h5>
+                        {% if membership %}
+                        <button class="btn btn-sm btn-primary" onclick="shareResource()">Share Resource</button>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if group.resources %}
+                        {% for resource in group.resources[:5] %}
+                        <div class="d-flex align-items-center mb-3 p-2 border rounded">
+                            <div class="me-3">
+                                <i class="fas fa-{{ 'file-pdf' if resource.type == 'pdf' else 'file-word' if resource.type == 'doc' else 'file-powerpoint' if resource.type == 'ppt' else 'file-image' if resource.type == 'image' else 'file' }} text-primary"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1">{{ resource.title }}</h6>
+                                <small class="text-muted">
+                                    <i class="fas fa-user"></i> {{ resource.user.username }} • 
+                                    <i class="fas fa-download"></i> {{ resource.download_count }} downloads
+                                </small>
+                            </div>
+                            <div>
+                                <button class="btn btn-sm btn-outline-primary" onclick="downloadResource({{ resource.id }})">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted text-center">No shared resources yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Group Statistics -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Group Statistics</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6 mb-3">
+                            <h4 class="text-primary mb-0">{{ group.members|length }}</h4>
+                            <small class="text-muted">Members</small>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <h4 class="text-success mb-0">{{ group.discussions|length }}</h4>
+                            <small class="text-muted">Discussions</small>
+                        </div>
+                        <div class="col-6">
+                            <h4 class="text-info mb-0">{{ group.resources|length }}</h4>
+                            <small class="text-muted">Resources</small>
+                        </div>
+                        <div class="col-6">
+                            <h4 class="text-warning mb-0">{{ group.activities|length }}</h4>
+                            <small class="text-muted">Activities</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function joinGroup() {
+    if (confirm('Are you sure you want to join this study group?')) {
+        fetch('/api/join-study-group', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                group_id: {{ group.id }}
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Successfully joined the study group!');
+                location.reload();
+            } else {
+                alert('Error: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while joining the group.');
+        });
+    }
+}
+
+function startDiscussion() {
+    const title = prompt('Discussion Title:');
+    if (title) {
+        const content = prompt('Discussion Content:');
+        if (content) {
+            // Implementation for starting a discussion
+            alert('Discussion creation coming soon!');
+        }
+    }
+}
+
+function shareResource() {
+    // Implementation for sharing resources
+    alert('Resource sharing coming soon!');
+}
+
+function viewDiscussion(discussionId) {
+    // Implementation for viewing discussion
+    alert('Discussion viewer coming soon! ID: ' + discussionId);
+}
+
+function downloadResource(resourceId) {
+    // Implementation for downloading resources
+    alert('Resource download coming soon! ID: ' + resourceId);
+}
+</script>
+{% endblock %}

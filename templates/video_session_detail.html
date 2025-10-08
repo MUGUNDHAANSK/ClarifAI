@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+
+{% block title %}{{ session.title }} - CLARIFAI{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Video Player Section -->
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Video Player -->
+            <div class="video-player-wrapper bg-black rounded-3 mb-4">
+                <div class="ratio ratio-16x9">
+                    <iframe src="{{ session.video_url }}" 
+                            title="{{ session.title }}" 
+                            frameborder="0" 
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                            allowfullscreen>
+                    </iframe>
+                </div>
+            </div>
+
+            <!-- Video Info -->
+            <div class="video-info bg-white rounded-3 shadow-sm p-4 mb-4">
+                <h1 class="h3 fw-bold mb-3">{{ session.title }}</h1>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <img src="https://via.placeholder.com/50" class="rounded-circle" alt="Instructor">
+                        <div>
+                            <h6 class="mb-0">AI Expert</h6>
+                            <small class="text-muted">Senior Instructor</small>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-outline-primary">
+                            <i class="fas fa-bookmark me-2"></i>Save
+                        </button>
+                        <button class="btn btn-outline-primary">
+                            <i class="fas fa-share me-2"></i>Share
+                        </button>
+                        <button class="btn btn-primary">
+                            <i class="fas fa-download me-2"></i>Resources
+                        </button>
+                    </div>
+                </div>
+                <p class="text-muted">{{ session.description }}</p>
+                <div class="d-flex gap-4 text-muted">
+                    <span><i class="fas fa-clock me-1"></i>2h 30m</span>
+                    <span><i class="fas fa-eye me-1"></i>15,234 views</span>
+                    <span><i class="fas fa-star text-warning me-1"></i>4.9 rating</span>
+                    <span><i class="fas fa-calendar me-1"></i>Updated 2 days ago</span>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="course-tabs bg-white rounded-3 shadow-sm">
+                <ul class="nav nav-tabs" role="tablist">
+                    <li class="nav-item">
+                        <a class="nav-link active" data-bs-toggle="tab" href="#overview">Overview</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-bs-toggle="tab" href="#q-and-a">Q&A</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-bs-toggle="tab" href="#notes">Notes</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-bs-toggle="tab" href="#transcript">Transcript</a>
+                    </li>
+                </ul>
+                <div class="tab-content p-4">
+                    <div id="overview" class="tab-pane fade show active">
+                        <h5 class="fw-bold mb-3">About this session</h5>
+                        <p>Learn Python fundamentals through hands-on coding exercises. This comprehensive session covers everything from basic syntax to advanced concepts.</p>
+                        
+                        <h5 class="fw-bold mt-4 mb-3">What you'll learn</h5>
+                        <ul>
+                            <li>Python syntax and basic data types</li>
+                            <li>Control flow and loops</li>
+                            <li>Functions and modules</li>
+                            <li>Object-oriented programming</li>
+                            <li>Error handling and debugging</li>
+                        </ul>
+
+                        <h5 class="fw-bold mt-4 mb-3">Requirements</h5>
+                        <ul>
+                            <li>No prior programming experience required</li>
+                            <li>Computer with Python installed</li>
+                            <li>Basic computer literacy</li>
+                        </ul>
+                    </div>
+                    <div id="q-and-a" class="tab-pane fade">
+                        <div class="mb-3">
+                            <textarea class="form-control" rows="3" placeholder="Ask a question about this video..."></textarea>
+                            <button class="btn btn-primary mt-2">Post Question</button>
+                        </div>
+                        <div class="questions-list mt-4">
+                            <div class="question-item border-bottom pb-3 mb-3">
+                                <div class="d-flex justify-content-between">
+                                    <h6>How do I handle exceptions in Python?</h6>
+                                    <small class="text-muted">2 hours ago</small>
+                                </div>
+                                <p class="text-muted small mb-2">Asked by Student123</p>
+                                <p class="mb-0">Use try-except blocks to handle exceptions gracefully...</p>
+                                <button class="btn btn-sm btn-outline-primary mt-2">View Answer</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="notes" class="tab-pane fade">
+                        <div class="notes-editor">
+                            <h5 class="fw-bold mb-3">Your Notes</h5>
+                            <textarea class="form-control" rows="10" placeholder="Take notes while watching..."></textarea>
+                            <button class="btn btn-primary mt-3">Save Notes</button>
+                        </div>
+                    </div>
+                    <div id="transcript" class="tab-pane fade">
+                        <h5 class="fw-bold mb-3">Video Transcript</h5>
+                        <div class="transcript-content">
+                            <p><strong>00:00</strong> - Welcome to this Python programming session...</p>
+                            <p><strong>00:30</strong> - Today we'll cover the fundamentals...</p>
+                            <p><strong>01:00</strong> - Let's start with variables and data types...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Course Content -->
+            <div class="course-content bg-white rounded-3 shadow-sm mb-4">
+                <div class="p-3 border-bottom">
+                    <h5 class="fw-bold mb-0">Course Content</h5>
+                </div>
+                <div class="chapters-list">
+                    {% for chapter in session.chapters %}
+                    <div class="chapter-item p-3 border-bottom">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-play-circle text-primary me-2"></i>
+                                <div>
+                                    <h6 class="mb-0">{{ chapter.title }}</h6>
+                                    <small class="text-muted">{{ chapter.time }}</small>
+                                </div>
+                            </div>
+                            <i class="fas fa-lock-open text-success"></i>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Resources -->
+            <div class="resources-card bg-white rounded-3 shadow-sm mb-4 p-4">
+                <h5 class="fw-bold mb-3">
+                    <i class="fas fa-download me-2"></i>Resources
+                </h5>
+                <div class="list-group">
+                    {% for resource in session.resources %}
+                    <a href="#" class="list-group-item list-group-item-action">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-file-pdf text-danger me-2"></i>{{ resource }}</span>
+                            <i class="fas fa-download text-muted"></i>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Related Videos -->
+            <div class="related-videos bg-white rounded-3 shadow-sm p-4">
+                <h5 class="fw-bold mb-3">Related Videos</h5>
+                <div class="related-video-item mb-3">
+                    <div class="d-flex gap-2">
+                        <img src="https://via.placeholder.com/100x60" class="rounded" alt="Related">
+                        <div>
+                            <h6 class="small mb-1">Advanced Python Concepts</h6>
+                            <small class="text-muted">1h 45m • 8.2k views</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="related-video-item mb-3">
+                    <div class="d-flex gap-2">
+                        <img src="https://via.placeholder.com/100x60" class="rounded" alt="Related">
+                        <div>
+                            <h6 class="small mb-1">Python for Data Science</h6>
+                            <small class="text-muted">2h 15m • 12.5k views</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.video-player-wrapper {
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+
+.chapter-item {
+    transition: all 0.3s;
+    cursor: pointer;
+}
+
+.chapter-item:hover {
+    background-color: #f8f9fa;
+}
+
+.nav-tabs .nav-link {
+    color: #666;
+    font-weight: 500;
+}
+
+.nav-tabs .nav-link.active {
+    color: #667eea;
+    border-bottom: 2px solid #667eea;
+}
+
+.question-item {
+    transition: all 0.3s;
+}
+
+.question-item:hover {
+    background-color: #f8f9fa;
+}
+
+.related-video-item {
+    transition: all 0.3s;
+    cursor: pointer;
+}
+
+.related-video-item:hover {
+    transform: translateX(5px);
+}
+</style>
+{% endblock %}

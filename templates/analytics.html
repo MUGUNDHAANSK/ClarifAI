@@ -1,0 +1,332 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics Dashboard - CLARIFAI{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 mb-0">Analytics Dashboard</h1>
+                <div class="btn-group" role="group">
+                    <button type="button" class="btn btn-outline-primary active" onclick="showTimeframe('30')">30 Days</button>
+                    <button type="button" class="btn btn-outline-primary" onclick="showTimeframe('90')">90 Days</button>
+                    <button type="button" class="btn btn-outline-primary" onclick="showTimeframe('365')">1 Year</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ user_analytics.summary.total_study_time }}</h4>
+                            <p class="mb-0">Minutes Studied</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-clock fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ user_analytics.summary.total_points }}</h4>
+                            <p class="mb-0">Points Earned</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-star fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ user_analytics.summary.current_streak }}</h4>
+                            <p class="mb-0">Day Streak</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-fire fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0">{{ "%.1f"|format(user_analytics.summary.avg_learning_velocity) }}</h4>
+                            <p class="mb-0">Learning Velocity</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-tachometer-alt fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Learning Analytics Chart -->
+        <div class="col-lg-8 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Learning Activity Over Time</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="learningChart" height="100"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Insights -->
+        <div class="col-lg-4 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-robot"></i> AI Insights</h5>
+                </div>
+                <div class="card-body">
+                    {% if ai_insights %}
+                        {% for insight in ai_insights[:3] %}
+                        <div class="mb-3 p-3 border rounded">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h6 class="mb-0 text-{{ 'success' if insight.insight_type == 'strength' else 'warning' if insight.insight_type == 'weakness' else 'info' }}">
+                                    {{ insight.title }}
+                                </h6>
+                                <span class="badge bg-{{ 'success' if insight.insight_type == 'strength' else 'warning' if insight.insight_type == 'weakness' else 'info' }}">
+                                    {{ "%.0f"|format(insight.confidence_score * 100) }}%
+                                </span>
+                            </div>
+                            <p class="small text-muted mb-2">{{ insight.description }}</p>
+                            {% if insight.action_suggestions %}
+                            <div class="small">
+                                <strong>Recommendations:</strong>
+                                <ul class="mb-0 mt-1">
+                                    {% for suggestion in insight.action_suggestions[:2] %}
+                                    <li>{{ suggestion }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted text-center">No insights available yet. Keep learning to get personalized insights!</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Subject Breakdown -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Subject Breakdown</h5>
+                </div>
+                <div class="card-body">
+                    {% if user_analytics.subject_breakdown %}
+                        {% for subject in user_analytics.subject_breakdown %}
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <h6 class="mb-0">{{ subject.subject_name }}</h6>
+                                <small class="text-muted">{{ subject.study_time }} min • {{ subject.questions }} questions</small>
+                            </div>
+                            <div class="text-end">
+                                <div class="progress" style="width: 100px; height: 8px;">
+                                    <div class="progress-bar" role="progressbar" 
+                                         style="width: {{ (subject.points / user_analytics.summary.total_points * 100) if user_analytics.summary.total_points > 0 else 0 }}%"></div>
+                                </div>
+                                <small class="text-muted">{{ subject.points }} pts</small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted text-center">No subject data available yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Skill Mastery -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Skill Mastery</h5>
+                </div>
+                <div class="card-body">
+                    {% if skill_mastery %}
+                        {% for skill in skill_mastery[:5] %}
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <h6 class="mb-0">{{ skill.subject_name }}</h6>
+                                <small class="text-muted">{{ skill.skill_name }}</small>
+                            </div>
+                            <div class="text-end">
+                                <div class="progress" style="width: 100px; height: 8px;">
+                                    <div class="progress-bar bg-success" role="progressbar" 
+                                         style="width: {{ skill.mastery_level * 100 }}%"></div>
+                                </div>
+                                <small class="text-muted">{{ "%.0f"|format(skill.mastery_level * 100) }}%</small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted text-center">No skill mastery data available yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Personalized Recommendations -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-lightbulb"></i> Personalized Recommendations</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% if recommendations.content %}
+                        <div class="col-md-4 mb-3">
+                            <h6>Content Recommendations</h6>
+                            {% for rec in recommendations.content[:3] %}
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="fas fa-{{ 'video' if rec.type == 'video' else 'book' if rec.type == 'reading' else 'trophy' }} me-2"></i>
+                                <div>
+                                    <div class="small">{{ rec.title }}</div>
+                                    <div class="text-muted" style="font-size: 0.75rem;">{{ rec.reason }}</div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
+                        {% if recommendations.study_groups %}
+                        <div class="col-md-4 mb-3">
+                            <h6>Study Groups</h6>
+                            {% for rec in recommendations.study_groups[:3] %}
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="fas fa-users me-2"></i>
+                                <div>
+                                    <div class="small">{{ rec.name }}</div>
+                                    <div class="text-muted" style="font-size: 0.75rem;">{{ rec.description }}</div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
+                        {% if recommendations.career_paths %}
+                        <div class="col-md-4 mb-3">
+                            <h6>Career Paths</h6>
+                            {% for rec in recommendations.career_paths[:3] %}
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="fas fa-briefcase me-2"></i>
+                                <div>
+                                    <div class="small">{{ rec.name }}</div>
+                                    <div class="text-muted" style="font-size: 0.75rem;">{{ rec.salary_range }}</div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Learning Path Progress -->
+    {% if learning_path_progress %}
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Learning Path Progress</h5>
+                </div>
+                <div class="card-body">
+                    {% for path in learning_path_progress %}
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <h6 class="mb-0">{{ path.path_name }}</h6>
+                            <span class="badge bg-{{ 'success' if path.status == 'completed' else 'primary' if path.status == 'active' else 'secondary' }}">
+                                {{ path.status.title() }}
+                            </span>
+                        </div>
+                        <div class="progress mb-1">
+                            <div class="progress-bar" role="progressbar" 
+                                 style="width: {{ path.progress_percentage }}%"></div>
+                        </div>
+                        <small class="text-muted">
+                            {{ "%.0f"|format(path.progress_percentage) }}% complete • 
+                            {{ path.estimated_duration }} hours estimated
+                        </small>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Learning Activity Chart
+const ctx = document.getElementById('learningChart').getContext('2d');
+const learningChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: {{ user_analytics.daily_activity | map(attribute='date') | list | tojson }},
+        datasets: [{
+            label: 'Study Time (minutes)',
+            data: {{ user_analytics.daily_activity | map(attribute='study_time') | list | tojson }},
+            borderColor: 'rgb(75, 192, 192)',
+            backgroundColor: 'rgba(75, 192, 192, 0.2)',
+            tension: 0.1
+        }, {
+            label: 'Points Earned',
+            data: {{ user_analytics.daily_activity | map(attribute='points') | list | tojson }},
+            borderColor: 'rgb(255, 99, 132)',
+            backgroundColor: 'rgba(255, 99, 132, 0.2)',
+            tension: 0.1
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+
+function showTimeframe(days) {
+    // Update analytics for different timeframes
+    console.log('Showing analytics for', days, 'days');
+    // Implementation would fetch new data and update charts
+}
+</script>
+{% endblock %}

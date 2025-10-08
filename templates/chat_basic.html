@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Chat - CLARIFAI{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="text-center mb-4">CLARIFAI Chat Assistant</h2>
+            
+            <div class="card">
+                <div class="card-body" style="height: 500px; overflow-y: auto;" id="chatMessages">
+                    <div class="alert alert-info">
+                        <strong>CLARIFAI:</strong> Hello! I'm your AI learning assistant. How can I help you today?
+                    </div>
+                </div>
+                
+                <div class="card-footer">
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="messageInput" placeholder="Type your message here...">
+                        <button class="btn btn-primary" type="button" onclick="sendMessage()">Send</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function sendMessage() {
+    var messageInput = document.getElementById('messageInput');
+    var message = messageInput.value.trim();
+    
+    if (!message) return;
+    
+    // Add user message
+    var chatMessages = document.getElementById('chatMessages');
+    chatMessages.innerHTML += '<div class="alert alert-primary text-end"><strong>You:</strong> ' + message + '</div>';
+    
+    // Clear input
+    messageInput.value = '';
+    
+    // Scroll to bottom
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+    
+    // Send to API
+    fetch('/api/chat', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            message: message
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        // Add bot response
+        chatMessages.innerHTML += '<div class="alert alert-light"><strong>CLARIFAI:</strong> ' + data.message + '</div>';
+        
+        // Scroll to bottom
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    })
+    .catch(error => {
+        // Add error message
+        chatMessages.innerHTML += '<div class="alert alert-danger"><strong>CLARIFAI:</strong> Sorry, I encountered an error. Please try again.</div>';
+        
+        // Scroll to bottom
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    });
+}
+
+// Enter key support
+document.getElementById('messageInput').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        sendMessage();
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,320 @@
+{% extends "base.html" %}
+
+{% block title %}Study Materials - CLARIFAI{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-1">
+                <i class="fas fa-folder-open text-info me-2"></i>Study Materials
+            </h1>
+            <p class="text-muted mb-0">Organize and manage your study files</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Upload Section -->
+    <div class="upload-section bg-white rounded-3 shadow-sm p-4 mb-4">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h5 class="fw-bold mb-3">Upload Study Materials</h5>
+                <p class="text-muted mb-0">Upload PDFs, PPTX, DOCX, or images to organize your study materials</p>
+            </div>
+            <div class="col-md-4 text-end">
+                <button class="btn btn-primary btn-lg" data-bs-toggle="modal" data-bs-target="#uploadModal">
+                    <i class="fas fa-cloud-upload-alt me-2"></i>Upload Files
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="stat-card bg-white rounded-3 shadow-sm p-4 text-center">
+                <div class="icon-wrapper bg-primary bg-gradient rounded-circle mb-3 mx-auto" style="width: 50px; height: 50px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-file-alt fa-lg text-white"></i>
+                </div>
+                <h4 class="fw-bold mb-1">{{ user_stats.total_uploads }}</h4>
+                <p class="text-muted mb-0">Total Files</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card bg-white rounded-3 shadow-sm p-4 text-center">
+                <div class="icon-wrapper bg-success bg-gradient rounded-circle mb-3 mx-auto" style="width: 50px; height: 50px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-play-circle fa-lg text-white"></i>
+                </div>
+                <h4 class="fw-bold mb-1">{{ user_stats.total_quizzes }}</h4>
+                <p class="text-muted mb-0">Working Files</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card bg-white rounded-3 shadow-sm p-4 text-center">
+                <div class="icon-wrapper bg-warning bg-gradient rounded-circle mb-3 mx-auto" style="width: 50px; height: 50px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-check-circle fa-lg text-white"></i>
+                </div>
+                <h4 class="fw-bold mb-1">{{ user_stats.total_questions }}</h4>
+                <p class="text-muted mb-0">Completed Files</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card bg-white rounded-3 shadow-sm p-4 text-center">
+                <div class="icon-wrapper bg-info bg-gradient rounded-circle mb-3 mx-auto" style="width: 50px; height: 50px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-star fa-lg text-white"></i>
+                </div>
+                <h4 class="fw-bold mb-1">{{ user_stats.total_points }}</h4>
+                <p class="text-muted mb-0">Points Earned</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter and Search -->
+    <div class="filters-section bg-white rounded-3 shadow-sm p-4 mb-4">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-search"></i></span>
+                    <input type="text" class="form-control" placeholder="Search files..." id="searchInput">
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="d-flex gap-2">
+                    <select class="form-select" id="subjectFilter">
+                        <option value="">All Subjects</option>
+                        {% for subject in subjects %}
+                        <option value="{{ subject.slug }}">{{ subject.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <select class="form-select" id="statusFilter">
+                        <option value="">All Status</option>
+                        <option value="working">Working</option>
+                        <option value="completed">Completed</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Files Grid -->
+    <div class="files-grid">
+        <div class="row g-4" id="filesContainer">
+            <!-- Mock files for demonstration -->
+            {% for i in range(12) %}
+            <div class="col-lg-3 col-md-4 col-sm-6">
+                <div class="file-card bg-white rounded-3 shadow-sm overflow-hidden h-100">
+                    <div class="file-header p-3 border-bottom">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div class="file-icon">
+                                {% if i % 4 == 0 %}
+                                <i class="fas fa-file-pdf fa-2x text-danger"></i>
+                                {% elif i % 4 == 1 %}
+                                <i class="fas fa-file-powerpoint fa-2x text-warning"></i>
+                                {% elif i % 4 == 2 %}
+                                <i class="fas fa-file-word fa-2x text-primary"></i>
+                                {% else %}
+                                <i class="fas fa-file-image fa-2x text-success"></i>
+                                {% endif %}
+                            </div>
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="dropdown">
+                                    <i class="fas fa-ellipsis-v"></i>
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="#"><i class="fas fa-eye me-2"></i>View</a></li>
+                                    <li><a class="dropdown-item" href="#"><i class="fas fa-download me-2"></i>Download</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item text-danger" href="#"><i class="fas fa-trash me-2"></i>Delete</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="file-body p-3">
+                        <h6 class="fw-bold mb-2 line-clamp-2">
+                            {% if i % 4 == 0 %}
+                            Mathematics Chapter {{ i+1 }} Notes.pdf
+                            {% elif i % 4 == 1 %}
+                            Physics Presentation {{ i+1 }}.pptx
+                            {% elif i % 4 == 2 %}
+                            Chemistry Lab Report {{ i+1 }}.docx
+                            {% else %}
+                            Biology Diagram {{ i+1 }}.jpg
+                            {% endif %}
+                        </h6>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            {% set subject_names = ['Mathematics', 'Physics', 'Chemistry', 'Biology', 'Computer Science', 'English'] %}
+                            <span class="badge bg-primary">{{ subject_names[i % 6] }}</span>
+                            {% if i % 3 == 0 %}
+                            <span class="badge bg-warning text-dark">Working</span>
+                            {% else %}
+                            <span class="badge bg-success">Completed</span>
+                            {% endif %}
+                        </div>
+                        <div class="file-meta">
+                            <small class="text-muted d-block">
+                                <i class="fas fa-calendar me-1"></i>{{ i+1 }} days ago
+                            </small>
+                            <small class="text-muted d-block">
+                                <i class="fas fa-weight-hanging me-1"></i>{{ (i+1)*100 }} KB
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state text-center py-5" id="emptyState" style="display: none;">
+        <div class="mb-4">
+            <i class="fas fa-folder-open fa-4x text-muted"></i>
+        </div>
+        <h5 class="text-muted">No files found</h5>
+        <p class="text-muted">Upload some study materials to get started</p>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#uploadModal">
+            <i class="fas fa-cloud-upload-alt me-2"></i>Upload Files
+        </button>
+    </div>
+</div>
+
+<!-- Upload Modal -->
+<div class="modal fade" id="uploadModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Upload Study Materials</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="uploadForm" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label class="form-label">Select Files</label>
+                        <input type="file" class="form-control" id="fileInput" multiple accept=".pdf,.pptx,.docx,.txt,.jpg,.jpeg,.png">
+                        <div class="form-text">Supported formats: PDF, PPTX, DOCX, TXT, JPG, PNG</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Subject</label>
+                        <select class="form-select" id="fileSubject" required>
+                            <option value="">Choose subject...</option>
+                            {% for subject in subjects %}
+                            <option value="{{ subject.id }}">{{ subject.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Status</label>
+                        <select class="form-select" id="fileStatus">
+                            <option value="working">Working File</option>
+                            <option value="completed">Completed File</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description (Optional)</label>
+                        <textarea class="form-control" id="fileDescription" rows="3"></textarea>
+                    </div>
+                </form>
+                <div class="upload-progress" style="display: none;">
+                    <div class="progress mb-2">
+                        <div class="progress-bar" role="progressbar" style="width: 0%"></div>
+                    </div>
+                    <small class="text-muted">Uploading files...</small>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="uploadBtn">
+                    <i class="fas fa-cloud-upload-alt me-2"></i>Upload
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// File upload functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const uploadBtn = document.getElementById('uploadBtn');
+    const uploadForm = document.getElementById('uploadForm');
+    const fileInput = document.getElementById('fileInput');
+    const progressBar = document.querySelector('.progress-bar');
+    const uploadProgress = document.querySelector('.upload-progress');
+
+    uploadBtn.addEventListener('click', function() {
+        const files = fileInput.files;
+        const subject = document.getElementById('fileSubject').value;
+        const status = document.getElementById('fileStatus').value;
+        const description = document.getElementById('fileDescription').value;
+
+        if (files.length === 0) {
+            alert('Please select at least one file');
+            return;
+        }
+
+        if (!subject) {
+            alert('Please select a subject');
+            return;
+        }
+
+        // Show progress
+        uploadProgress.style.display = 'block';
+        uploadBtn.disabled = true;
+
+        // Simulate upload progress
+        let progress = 0;
+        const interval = setInterval(() => {
+            progress += 10;
+            progressBar.style.width = progress + '%';
+
+            if (progress >= 100) {
+                clearInterval(interval);
+                setTimeout(() => {
+                    alert('Files uploaded successfully!');
+                    bootstrap.Modal.getInstance(document.getElementById('uploadModal')).hide();
+                    location.reload();
+                }, 500);
+            }
+        }, 200);
+    });
+
+    // Search and filter functionality
+    const searchInput = document.getElementById('searchInput');
+    const subjectFilter = document.getElementById('subjectFilter');
+    const statusFilter = document.getElementById('statusFilter');
+    const fileCards = document.querySelectorAll('.file-card');
+
+    function filterFiles() {
+        const searchTerm = searchInput.value.toLowerCase();
+        const subjectValue = subjectFilter.value;
+        const statusValue = statusFilter.value;
+
+        fileCards.forEach(card => {
+            const title = card.querySelector('h6').textContent.toLowerCase();
+            const subject = card.querySelector('.badge').textContent.toLowerCase();
+            const status = card.querySelectorAll('.badge')[1].textContent.toLowerCase();
+
+            const matchesSearch = title.includes(searchTerm);
+            const matchesSubject = !subjectValue || subject.includes(subjectValue.toLowerCase());
+            const matchesStatus = !statusValue || status.includes(statusValue);
+
+            if (matchesSearch && matchesSubject && matchesStatus) {
+                card.style.display = 'block';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    }
+
+    searchInput.addEventListener('input', filterFiles);
+    subjectFilter.addEventListener('change', filterFiles);
+    statusFilter.addEventListener('change', filterFiles);
+});
+</script>
+{% endblock %}

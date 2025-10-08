@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}AI Chat - CLARIFAI{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-9">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">CLARIFAI Chat</h5>
+                </div>
+                
+                <!-- Chat Messages -->
+                <div class="card-body" style="height: 500px; overflow-y: auto;" id="chatMessages">
+                    <div class="text-center text-muted">
+                        <i class="fas fa-robot fa-3x mb-3"></i>
+                        <h5>Welcome to CLARIFAI Chat!</h5>
+                        <p>Ask me anything about your studies.</p>
+                    </div>
+                </div>
+
+                <!-- Message Input -->
+                <div class="card-footer">
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="messageInput" 
+                               placeholder="Type your message..." onkeypress="if(event.key==='Enter') sendMessage()">
+                        <button class="btn btn-primary" onclick="sendMessage()">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function sendMessage() {
+    const messageInput = document.getElementById('messageInput');
+    const message = messageInput.value.trim();
+    
+    if (!message) return;
+    
+    // Add user message to chat
+    const chatContainer = document.getElementById('chatMessages');
+    chatContainer.innerHTML += `
+        <div class="mb-3 text-end">
+            <div class="d-inline-block p-3 rounded bg-primary text-white" style="max-width: 80%;">
+                ${message}
+            </div>
+        </div>
+    `;
+    
+    // Clear input
+    messageInput.value = '';
+    
+    // Add loading message
+    chatContainer.innerHTML += `
+        <div class="mb-3 text-start">
+            <div class="d-inline-block p-3 rounded bg-light" style="max-width: 80%;">
+                <i class="fas fa-spinner fa-spin"></i> Thinking...
+            </div>
+        </div>
+    `;
+    
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+    
+    // Send to API
+    fetch('/api/chat', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            message: message,
+            subject_prompt: '',
+            session_id: null
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        // Remove loading message
+        chatContainer.innerHTML = chatContainer.innerHTML.replace(
+            '<i class="fas fa-spinner fa-spin"></i> Thinking...',
+            ''
+        );
+        
+        // Add bot response
+        chatContainer.innerHTML += `
+            <div class="mb-3 text-start">
+                <div class="d-inline-block p-3 rounded bg-light" style="max-width: 80%;">
+                    ${data.message}
+                </div>
+            </div>
+        `;
+        
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+    })
+    .catch(error => {
+        // Remove loading message
+        chatContainer.innerHTML = chatContainer.innerHTML.replace(
+            '<i class="fas fa-spinner fa-spin"></i> Thinking...',
+            ''
+        );
+        
+        // Add error message
+        chatContainer.innerHTML += `
+            <div class="mb-3 text-start">
+                <div class="d-inline-block p-3 rounded bg-danger text-white" style="max-width: 80%;">
+                    Error: ${error.message}
+                </div>
+            </div>
+        `;
+        
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+    });
+}
+</script>
+{% endblock %}

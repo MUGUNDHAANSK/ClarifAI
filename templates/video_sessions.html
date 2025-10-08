@@ -1,0 +1,400 @@
+{% extends "base.html" %}
+
+{% block title %}Video Sessions - CLARIFAI{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Subject filtering function
+function filterBySubject(subject = null) {
+    if (!subject) {
+        subject = document.getElementById('subjectFilter').value;
+    }
+    
+    // Update URL without page reload
+    const url = new URL(window.location);
+    url.searchParams.set('subject', subject);
+    window.location.href = url.toString();
+}
+
+// Search videos function
+function searchVideos() {
+    const searchTerm = document.getElementById('searchInput').value;
+    if (searchTerm.trim()) {
+        // Filter videos based on search term
+        const videoCards = document.querySelectorAll('.video-card');
+        videoCards.forEach(card => {
+            const title = card.querySelector('.card-title').textContent.toLowerCase();
+            const channel = card.querySelector('p.text-muted').textContent.toLowerCase();
+            
+            if (title.includes(searchTerm.toLowerCase()) || channel.includes(searchTerm.toLowerCase())) {
+                card.style.display = 'block';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    } else {
+        // Show all videos
+        const videoCards = document.querySelectorAll('.video-card');
+        videoCards.forEach(card => {
+            card.style.display = 'block';
+        });
+    }
+}
+
+// Level filtering
+document.getElementById('levelFilter').addEventListener('change', function() {
+    const selectedLevel = this.value;
+    const videoCards = document.querySelectorAll('.video-card');
+    
+    videoCards.forEach(card => {
+        const levelBadge = card.querySelector('.badge');
+        if (selectedLevel === 'All Levels' || levelBadge.textContent === selectedLevel) {
+            card.style.display = 'block';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+});
+
+// Sort videos
+document.getElementById('sortFilter').addEventListener('change', function() {
+    const sortBy = this.value;
+    const videoContainer = document.querySelector('.row.g-4.mb-5');
+    const videoCards = Array.from(document.querySelectorAll('.video-card'));
+    
+    if (sortBy === 'Most Popular') {
+        // Sort by views (would need to parse view counts)
+        videoCards.sort((a, b) => {
+            const viewsA = parseInt(a.querySelector('.text-muted.small i.fa-eye').nextSibling.textContent.replace(/[^\d]/g, ''));
+            const viewsB = parseInt(b.querySelector('.text-muted.small i.fa-eye').nextSibling.textContent.replace(/[^\d]/g, ''));
+            return viewsB - viewsA;
+        });
+    } else if (sortBy === 'Highest Rated') {
+        // Sort by rating
+        videoCards.sort((a, b) => {
+            const ratingA = parseFloat(a.querySelector('.rating span').textContent);
+            const ratingB = parseFloat(b.querySelector('.rating span').textContent);
+            return ratingB - ratingA;
+        });
+    }
+    
+    // Re-append sorted cards
+    videoCards.forEach(card => {
+        videoContainer.appendChild(card.parentElement);
+    });
+});
+
+// Enter key support for search
+document.getElementById('searchInput').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        searchVideos();
+    }
+});
+
+// Initialize filters on page load
+document.addEventListener('DOMContentLoaded', function() {
+    // Set current subject in filter dropdown
+    const urlParams = new URLSearchParams(window.location.search);
+    const currentSubject = urlParams.get('subject') || 'all';
+    document.getElementById('subjectFilter').value = currentSubject;
+});
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Hero Section -->
+    <div class="hero-section bg-gradient text-white rounded-3 p-5 mb-4" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h1 class="display-4 fw-bold mb-3">
+                    <i class="fas fa-video me-3"></i>Video Learning Sessions
+                </h1>
+                <p class="lead mb-4">
+                    Engage with expert-led video tutorials, live coding sessions, and interactive workshops.
+                    Learn at your own pace with our comprehensive video library.
+                </p>
+                <div class="d-flex gap-3">
+                    <a href="{{ url_for('video_sessions_page') }}" class="btn btn-light btn-lg">
+                        <i class="fas fa-play-circle me-2"></i>Browse All Videos
+                    </a>
+                    <button class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-bookmark me-2"></i>My Saved Videos
+                    </button>
+                </div>
+            </div>
+            <div class="col-lg-4 text-center">
+                <div class="stats-box">
+                    <div class="row text-center">
+                        <div class="col-6 mb-3">
+                            <h3 class="fw-bold">500+</h3>
+                            <p class="mb-0">Video Lessons</p>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <h3 class="fw-bold">50+</h3>
+                            <p class="mb-0">Expert Instructors</p>
+                        </div>
+                        <div class="col-6">
+                            <h3 class="fw-bold">100+</h3>
+                            <p class="mb-0">Hours of Content</p>
+                        </div>
+                        <div class="col-6">
+                            <h3 class="fw-bold">24/7</h3>
+                            <p class="mb-0">Available</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar bg-white shadow-sm rounded-3 p-3 mb-4">
+        <div class="row align-items-center">
+            <div class="col-md-3">
+                <select class="form-select" id="subjectFilter" onchange="filterBySubject()">
+                    <option value="all" {{ 'selected' if current_subject == 'all' else '' }}>All Subjects</option>
+                    <option value="mathematics" {{ 'selected' if current_subject == 'mathematics' else '' }}>Mathematics</option>
+                    <option value="physics" {{ 'selected' if current_subject == 'physics' else '' }}>Physics</option>
+                    <option value="chemistry" {{ 'selected' if current_subject == 'chemistry' else '' }}>Chemistry</option>
+                    <option value="computer-science" {{ 'selected' if current_subject == 'computer-science' else '' }}>Computer Science</option>
+                    <option value="biology" {{ 'selected' if current_subject == 'biology' else '' }}>Biology</option>
+                    <option value="english" {{ 'selected' if current_subject == 'english' else '' }}>English</option>
+                    <option value="history" {{ 'selected' if current_subject == 'history' else '' }}>History</option>
+                    <option value="geography" {{ 'selected' if current_subject == 'geography' else '' }}>Geography</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select class="form-select" id="levelFilter">
+                    <option>All Levels</option>
+                    <option>Beginner</option>
+                    <option>Intermediate</option>
+                    <option>Advanced</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select class="form-select" id="sortFilter">
+                    <option>Sort By</option>
+                    <option>Most Popular</option>
+                    <option>Newest First</option>
+                    <option>Highest Rated</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <div class="input-group">
+                    <input type="text" class="form-control" id="searchInput" placeholder="Search videos...">
+                    <button class="btn btn-primary" onclick="searchVideos()">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Featured Sessions -->
+    <h2 class="mb-4 fw-bold">Featured Video Sessions</h2>
+    <div class="row g-4 mb-5">
+        {% for session in sessions %}
+        <div class="col-lg-4 col-md-6">
+            <div class="card h-100 shadow-sm video-card">
+                <div class="card-header bg-primary text-white text-center py-4">
+                    <i class="fas fa-play-circle fa-3x mb-2"></i>
+                    <h6 class="mb-0">Video Session</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="badge bg-primary">{{ session.level }}</span>
+                        <div class="rating">
+                            <i class="fas fa-star text-warning"></i>
+                            <span>{{ session.rating }}</span>
+                        </div>
+                    </div>
+                    <h5 class="card-title fw-bold">{{ session.title }}</h5>
+                    <p class="text-muted small mb-2">
+                        <i class="fas fa-user me-1"></i>{{ session.instructor }}
+                    </p>
+                    <div class="mb-2">
+                        <span class="badge bg-secondary">{{ session.subject }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <span class="text-muted small">
+                            <i class="fas fa-eye me-1"></i>{{ session.views }} views
+                        </span>
+                        <a href="{{ url_for('video_detail', 
+                                          video_id=session.id,
+                                          title=session.title|urlencode,
+                                          channel=session.instructor|urlencode,
+                                          thumbnail=session.thumbnail|urlencode) }}" class="btn btn-sm btn-primary">
+                            Watch Now <i class="fas fa-play ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Live Sessions -->
+    <div class="live-sessions-section bg-light rounded-3 p-4 mb-5">
+        <h2 class="mb-4 fw-bold">
+            <i class="fas fa-broadcast-tower text-danger me-2"></i>Upcoming Live Sessions
+        </h2>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="live-session-card bg-white rounded p-3 shadow-sm">
+                    <div class="d-flex align-items-center">
+                        <div class="live-indicator">
+                            <span class="badge bg-danger">LIVE SOON</span>
+                        </div>
+                        <div class="ms-3 flex-grow-1">
+                            <h6 class="mb-1">Python Web Scraping Masterclass</h6>
+                            <p class="text-muted small mb-0">Starts in 2 hours • Dr. Smith</p>
+                        </div>
+                        <button class="btn btn-sm btn-outline-danger">Set Reminder</button>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="live-session-card bg-white rounded p-3 shadow-sm">
+                    <div class="d-flex align-items-center">
+                        <div class="live-indicator">
+                            <span class="badge bg-warning text-dark">TOMORROW</span>
+                        </div>
+                        <div class="ms-3 flex-grow-1">
+                            <h6 class="mb-1">React Hooks Deep Dive</h6>
+                            <p class="text-muted small mb-0">Tomorrow at 3 PM • Prof. Johnson</p>
+                        </div>
+                        <button class="btn btn-sm btn-outline-warning text-dark">Set Reminder</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Categories Grid -->
+    <h2 class="mb-4 fw-bold">Browse by Subject</h2>
+    <div class="row g-3">
+        <div class="col-md-3 mb-3">
+            <div class="category-card text-center p-4 bg-white rounded shadow-sm" onclick="filterBySubject('mathematics')">
+                <i class="fas fa-calculator fa-3x text-primary mb-3"></i>
+                <h5>Mathematics</h5>
+                <p class="text-muted small">Algebra, Calculus, Geometry</p>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="category-card text-center p-4 bg-white rounded shadow-sm" onclick="filterBySubject('physics')">
+                <i class="fas fa-atom fa-3x text-info mb-3"></i>
+                <h5>Physics</h5>
+                <p class="text-muted small">Mechanics, Thermodynamics</p>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="category-card text-center p-4 bg-white rounded shadow-sm" onclick="filterBySubject('chemistry')">
+                <i class="fas fa-flask fa-3x text-success mb-3"></i>
+                <h5>Chemistry</h5>
+                <p class="text-muted small">Organic, Inorganic</p>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="category-card text-center p-4 bg-white rounded shadow-sm" onclick="filterBySubject('computer-science')">
+                <i class="fas fa-code fa-3x text-warning mb-3"></i>
+                <h5>Computer Science</h5>
+                <p class="text-muted small">Programming, Algorithms</p>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="category-card text-center p-4 bg-white rounded shadow-sm" onclick="filterBySubject('biology')">
+                <i class="fas fa-dna fa-3x text-danger mb-3"></i>
+                <h5>Biology</h5>
+                <p class="text-muted small">Cell Biology, Genetics</p>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="category-card text-center p-4 bg-white rounded shadow-sm" onclick="filterBySubject('english')">
+                <i class="fas fa-book fa-3x text-secondary mb-3"></i>
+                <h5>English</h5>
+                <p class="text-muted small">Literature, Grammar</p>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="category-card text-center p-4 bg-white rounded shadow-sm" onclick="filterBySubject('history')">
+                <i class="fas fa-history fa-3x text-dark mb-3"></i>
+                <h5>History</h5>
+                <p class="text-muted small">World History, Events</p>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="category-card text-center p-4 bg-white rounded shadow-sm" onclick="filterBySubject('geography')">
+                <i class="fas fa-globe fa-3x text-primary mb-3"></i>
+                <h5>Geography</h5>
+                <p class="text-muted small">World Maps, Regions</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.video-card {
+    transition: transform 0.3s, box-shadow 0.3s;
+    cursor: pointer;
+}
+
+.video-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1) !important;
+}
+
+.play-overlay {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.video-card:hover .play-overlay {
+    opacity: 1;
+}
+
+.category-card {
+    transition: all 0.3s;
+    cursor: pointer;
+}
+
+.category-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1) !important;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    color: white;
+}
+
+.category-card:hover .text-muted {
+    color: rgba(255,255,255,0.8) !important;
+}
+
+.category-card:hover i {
+    color: white !important;
+}
+
+.live-session-card {
+    transition: all 0.3s;
+}
+
+.live-session-card:hover {
+    transform: translateX(5px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1) !important;
+}
+
+.rating {
+    font-size: 0.9rem;
+}
+
+.stats-box {
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+    border-radius: 15px;
+    padding: 20px;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+
+{% block title %}{{ path.name }} - CLARIFAI{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('learning_paths') }}">Learning Paths</a></li>
+                    <li class="breadcrumb-item active">{{ path.name }}</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Path Overview -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">{{ path.name }}</h4>
+                        {% if enrollment %}
+                        <span class="badge bg-success">Enrolled</span>
+                        {% else %}
+                        <button class="btn btn-primary" onclick="enrollInPath()">Enroll Now</button>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">{{ path.description }}</p>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-3">
+                            <small class="text-muted">
+                                <i class="fas fa-clock"></i> {{ path.estimated_duration }} hours
+                            </small>
+                        </div>
+                        <div class="col-md-3">
+                            <small class="text-muted">
+                                <i class="fas fa-signal"></i> {{ path.difficulty_level.title() }}
+                            </small>
+                        </div>
+                        <div class="col-md-3">
+                            <small class="text-muted">
+                                <i class="fas fa-robot"></i> AI Generated
+                            </small>
+                        </div>
+                        <div class="col-md-3">
+                            <small class="text-muted">
+                                <i class="fas fa-users"></i> {{ path.enrollments|length }} enrolled
+                            </small>
+                        </div>
+                    </div>
+
+                    {% if enrollment %}
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="small text-muted">Progress</span>
+                            <span class="small text-muted">{{ "%.0f"|format(enrollment.progress_percentage) }}%</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" role="progressbar" 
+                                 style="width: {{ enrollment.progress_percentage }}%"></div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Prerequisites -->
+            {% if path.prerequisites %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Prerequisites</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for prereq in path.prerequisites %}
+                        <span class="badge bg-light text-dark">{{ prereq }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Learning Objectives -->
+            {% if path.learning_objectives %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Learning Objectives</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        {% for objective in path.learning_objectives %}
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle text-success me-2"></i>{{ objective }}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Learning Modules -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Learning Modules</h5>
+                </div>
+                <div class="card-body">
+                    {% if path.modules %}
+                        {% for module in path.modules %}
+                        <div class="d-flex align-items-center mb-3 p-3 border rounded {% if module.id in completed_module_ids %}bg-light{% endif %}">
+                            <div class="me-3">
+                                {% if module.id in completed_module_ids %}
+                                <i class="fas fa-check-circle text-success fa-2x"></i>
+                                {% else %}
+                                <i class="fas fa-{{ 'play-circle' if module.module_type == 'video' else 'book' if module.module_type == 'reading' else 'question-circle' if module.module_type == 'quiz' else 'code' if module.module_type == 'practice' else 'project' }} text-primary fa-2x"></i>
+                                {% endif %}
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1">{{ module.title }}</h6>
+                                <p class="small text-muted mb-1">{{ module.description }}</p>
+                                <div class="d-flex gap-3">
+                                    <small class="text-muted">
+                                        <i class="fas fa-{{ 'play' if module.module_type == 'video' else 'book' if module.module_type == 'reading' else 'question-circle' if module.module_type == 'quiz' else 'code' if module.module_type == 'practice' else 'project' }}"></i>
+                                        {{ module.module_type.title() }}
+                                    </small>
+                                    <small class="text-muted">
+                                        <i class="fas fa-clock"></i> {{ module.duration_minutes }} min
+                                    </small>
+                                    {% if not module.is_required %}
+                                    <small class="text-muted">
+                                        <i class="fas fa-star"></i> Optional
+                                    </small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div>
+                                {% if module.id in completed_module_ids %}
+                                <span class="badge bg-success">Completed</span>
+                                {% elif enrollment %}
+                                <button class="btn btn-sm btn-primary" onclick="startModule({{ module.id }})">
+                                    Start
+                                </button>
+                                {% else %}
+                                <button class="btn btn-sm btn-outline-secondary" disabled>
+                                    Enroll to Access
+                                </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted text-center">No modules available yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <!-- Path Stats -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Path Statistics</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6 mb-3">
+                            <h4 class="text-primary mb-0">{{ path.modules|length }}</h4>
+                            <small class="text-muted">Modules</small>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <h4 class="text-success mb-0">{{ path.estimated_duration }}</h4>
+                            <small class="text-muted">Hours</small>
+                        </div>
+                        <div class="col-6">
+                            <h4 class="text-info mb-0">{{ path.enrollments|length }}</h4>
+                            <small class="text-muted">Students</small>
+                        </div>
+                        <div class="col-6">
+                            <h4 class="text-warning mb-0">{{ path.difficulty_level.title() }}</h4>
+                            <small class="text-muted">Level</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Recommendations -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-robot"></i> AI Recommendations</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <h6 class="small text-muted mb-1">Study Schedule</h6>
+                        <p class="small">Complete 1-2 modules per day for optimal learning retention.</p>
+                    </div>
+                    <div class="mb-3">
+                        <h6 class="small text-muted mb-1">Practice Tips</h6>
+                        <p class="small">Take notes during video modules and practice immediately after reading modules.</p>
+                    </div>
+                    <div>
+                        <h6 class="small text-muted mb-1">Next Steps</h6>
+                        <p class="small">After completing this path, consider advanced topics in the same subject area.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Related Paths -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Related Learning Paths</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <h6 class="small">Advanced {{ path.subject.name }}</h6>
+                        <p class="small text-muted">Take your skills to the next level</p>
+                        <button class="btn btn-sm btn-outline-primary">View Path</button>
+                    </div>
+                    <div>
+                        <h6 class="small">Applied {{ path.subject.name }}</h6>
+                        <p class="small text-muted">Real-world applications and projects</p>
+                        <button class="btn btn-sm btn-outline-primary">View Path</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function enrollInPath() {
+    if (confirm('Are you sure you want to enroll in this learning path?')) {
+        fetch('/api/enroll-learning-path', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                path_id: {{ path.id }}
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Successfully enrolled in the learning path!');
+                location.reload();
+            } else {
+                alert('Error: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while enrolling.');
+        });
+    }
+}
+
+function startModule(moduleId) {
+    // Implementation for starting a module
+    alert('Module player coming soon! Module ID: ' + moduleId);
+}
+</script>
+{% endblock %}

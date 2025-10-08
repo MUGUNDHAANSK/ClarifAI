@@ -1,0 +1,310 @@
+{% extends "base.html" %}
+
+{% block title %}{{ quiz.title }} - CLARIFAI{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Quiz Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-gradient text-white border-0" style="background: linear-gradient(135deg, #6f42c1 0%, #5a3a9a 100%);">
+                <div class="card-body p-4">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="fas fa-quiz fa-3x me-3"></i>
+                                <div>
+                                    <h1 class="h2 fw-bold mb-1">{{ quiz.title }}</h1>
+                                    <p class="mb-0 opacity-75">{{ quiz.description }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <div class="quiz-stats">
+                                <div class="stat-item">
+                                    <h3 class="fw-bold">{{ questions|length }}</h3>
+                                    <small>Questions</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quiz Content -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0">
+                        <i class="fas fa-clipboard-list text-primary me-2"></i>Quiz Questions
+                    </h5>
+                    <div class="quiz-timer">
+                        <i class="fas fa-clock text-warning me-1"></i>
+                        <span id="timer">--:--</span>
+                    </div>
+                </div>
+                
+                <form id="quizForm" method="POST" action="{{ url_for('submit_quiz', quiz_id=quiz.id) }}">
+                    <div class="card-body">
+                        {% for question in questions %}
+                        <div class="question-container mb-4 p-4 border rounded" data-question="{{ loop.index }}">
+                            <div class="question-header mb-3">
+                                <h6 class="fw-bold text-primary">Question {{ loop.index }} of {{ questions|length }}</h6>
+                                <p class="question-text">{{ question.question_text }}</p>
+                            </div>
+                            
+                            <div class="options">
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="radio" 
+                                           name="question_{{ question.id }}" 
+                                           id="q{{ question.id }}_a" 
+                                           value="A" required>
+                                    <label class="form-check-label" for="q{{ question.id }}_a">
+                                        <strong>A.</strong> {{ question.option_a }}
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="radio" 
+                                           name="question_{{ question.id }}" 
+                                           id="q{{ question.id }}_b" 
+                                           value="B" required>
+                                    <label class="form-check-label" for="q{{ question.id }}_b">
+                                        <strong>B.</strong> {{ question.option_b }}
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="radio" 
+                                           name="question_{{ question.id }}" 
+                                           id="q{{ question.id }}_c" 
+                                           value="C" required>
+                                    <label class="form-check-label" for="q{{ question.id }}_c">
+                                        <strong>C.</strong> {{ question.option_c }}
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="radio" 
+                                           name="question_{{ question.id }}" 
+                                           id="q{{ question.id }}_d" 
+                                           value="D" required>
+                                    <label class="form-check-label" for="q{{ question.id }}_d">
+                                        <strong>D.</strong> {{ question.option_d }}
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="card-footer bg-light border-0">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a href="{{ url_for('subject_detail', slug=subject.slug) }}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-1"></i>Back to {{ subject.name }}
+                            </a>
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-check me-2"></i>Submit Quiz
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Quiz Progress Sidebar -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm sticky-top" style="top: 2rem;">
+                <div class="card-header bg-white border-0">
+                    <h6 class="fw-bold mb-0">
+                        <i class="fas fa-chart-pie text-info me-2"></i>Progress
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="progress mb-3" style="height: 10px;">
+                        <div id="quizProgress" class="progress-bar bg-success" style="width: 0%"></div>
+                    </div>
+                    <p class="text-center mb-3">
+                        <span id="answeredCount">0</span> of {{ questions|length }} answered
+                    </p>
+                    
+                    <div class="question-navigator">
+                        <h6 class="small fw-bold text-muted mb-2">Questions:</h6>
+                        <div class="row g-2">
+                            {% for question in questions %}
+                            <div class="col-3">
+                                <button type="button" 
+                                        class="btn btn-outline-secondary btn-sm w-100 question-nav-btn" 
+                                        data-question="{{ loop.index }}"
+                                        onclick="scrollToQuestion({{ loop.index }})">
+                                    {{ loop.index }}
+                                </button>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <h6 class="small fw-bold text-muted mb-2">Tips:</h6>
+                        <ul class="small text-muted mb-0">
+                            <li>Read each question carefully</li>
+                            <li>You can navigate between questions</li>
+                            <li>All questions must be answered</li>
+                            <li>Review your answers before submitting</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let startTime = new Date();
+let timerInterval;
+
+// Start timer
+function startTimer() {
+    timerInterval = setInterval(function() {
+        const now = new Date();
+        const elapsed = Math.floor((now - startTime) / 1000);
+        const minutes = Math.floor(elapsed / 60);
+        const seconds = elapsed % 60;
+        document.getElementById('timer').textContent = 
+            `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    }, 1000);
+}
+
+// Update progress
+function updateProgress() {
+    const totalQuestions = {{ questions|length }};
+    const answeredQuestions = document.querySelectorAll('input[type="radio"]:checked').length;
+    const progress = (answeredQuestions / totalQuestions) * 100;
+    
+    document.getElementById('quizProgress').style.width = progress + '%';
+    document.getElementById('answeredCount').textContent = answeredQuestions;
+    
+    // Update navigation buttons
+    document.querySelectorAll('.question-nav-btn').forEach((btn, index) => {
+        const questionNum = index + 1;
+        const questionInputs = document.querySelectorAll(`input[name^="question_"]:nth-of-type(${questionNum})`);
+        const isAnswered = Array.from(questionInputs).some(input => input.checked);
+        
+        btn.classList.toggle('btn-success', isAnswered);
+        btn.classList.toggle('btn-outline-secondary', !isAnswered);
+    });
+}
+
+// Scroll to specific question
+function scrollToQuestion(questionNum) {
+    const questionElement = document.querySelector(`[data-question="${questionNum}"]`);
+    if (questionElement) {
+        questionElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+}
+
+// Form submission handling
+document.getElementById('quizForm').addEventListener('submit', function(e) {
+    const totalQuestions = {{ questions|length }};
+    const answeredQuestions = document.querySelectorAll('input[type="radio"]:checked').length;
+    
+    if (answeredQuestions < totalQuestions) {
+        e.preventDefault();
+        CLARIFAI.showNotification(
+            `Please answer all questions. ${totalQuestions - answeredQuestions} questions remaining.`, 
+            'warning'
+        );
+        return false;
+    }
+    
+    // Stop timer
+    clearInterval(timerInterval);
+    
+    // Show loading state
+    const submitBtn = document.querySelector('button[type="submit"]');
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Submitting...';
+    submitBtn.disabled = true;
+});
+
+// Add event listeners for radio buttons
+document.addEventListener('DOMContentLoaded', function() {
+    startTimer();
+    
+    // Listen for radio button changes
+    document.querySelectorAll('input[type="radio"]').forEach(radio => {
+        radio.addEventListener('change', updateProgress);
+    });
+    
+    // Initial progress update
+    updateProgress();
+    
+    // Auto-save progress (optional feature)
+    setInterval(function() {
+        const answers = {};
+        document.querySelectorAll('input[type="radio"]:checked').forEach(input => {
+            answers[input.name] = input.value;
+        });
+        localStorage.setItem('quiz_{{ quiz.id }}_progress', JSON.stringify(answers));
+    }, 10000); // Save every 10 seconds
+    
+    // Restore progress from localStorage
+    const savedProgress = localStorage.getItem('quiz_{{ quiz.id }}_progress');
+    if (savedProgress) {
+        const answers = JSON.parse(savedProgress);
+        Object.keys(answers).forEach(questionName => {
+            const radio = document.querySelector(`input[name="${questionName}"][value="${answers[questionName]}"]`);
+            if (radio) {
+                radio.checked = true;
+            }
+        });
+        updateProgress();
+    }
+});
+
+// Warn before leaving page if quiz is in progress
+window.addEventListener('beforeunload', function(e) {
+    const answeredQuestions = document.querySelectorAll('input[type="radio"]:checked').length;
+    if (answeredQuestions > 0) {
+        e.preventDefault();
+        e.returnValue = '';
+    }
+});
+</script>
+
+<style>
+.question-container {
+    transition: all 0.3s ease;
+}
+
+.question-container:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.form-check-input:checked + .form-check-label {
+    color: #007bff;
+    font-weight: 500;
+}
+
+.question-nav-btn {
+    aspect-ratio: 1;
+    font-size: 0.875rem;
+}
+
+.question-nav-btn.btn-success {
+    background-color: #28a745;
+    border-color: #28a745;
+    color: white;
+}
+
+.sticky-top {
+    position: sticky;
+}
+
+@media (max-width: 991.98px) {
+    .sticky-top {
+        position: relative;
+        top: auto !important;
+    }
+}
+</style>
+{% endblock %}

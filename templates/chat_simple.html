@@ -1,0 +1,395 @@
+{% extends "base.html" %}
+
+{% block title %}AI Chat - CLARIFAI{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Chat Sessions Sidebar -->
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Chat History</h5>
+                    <button class="btn btn-sm btn-primary" onclick="startNewChat()">
+                        <i class="fas fa-plus"></i> New Chat
+                    </button>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush" id="chatSessionsList">
+                        {% for session in recent_sessions %}
+                        <a href="#" class="list-group-item list-group-item-action chat-session-item" 
+                           data-session-id="{{ session.id }}" onclick="loadChatSession({{ session.id }})">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">{{ session.title }}</h6>
+                                <small>{{ session.updated_at.strftime('%m/%d') }}</small>
+                            </div>
+                            <p class="mb-1 small text-muted">
+                                {{ session.messages.count() }} messages
+                            </p>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Chat Area -->
+        <div class="col-md-9">
+            <div class="card h-100">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0" id="chatTitle">{{ current_session.title if current_session else 'New Chat' }}</h5>
+                        <div class="btn-group" role="group">
+                            <button class="btn btn-sm btn-outline-secondary" onclick="toggleFileUpload()" id="fileBtn">
+                                <i class="fas fa-paperclip"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Chat Messages -->
+                <div class="card-body" style="height: 500px; overflow-y: auto;" id="chatMessages">
+                    <div class="text-center text-muted" id="welcomeMessage">
+                        <i class="fas fa-robot fa-3x mb-3"></i>
+                        <h5>Welcome to CLARIFAI Chat!</h5>
+                        <p>Ask me anything about your studies or upload files for analysis.</p>
+                    </div>
+                </div>
+
+                <!-- File Upload Area -->
+                <div class="card-footer" id="fileUploadArea" style="display: none;">
+                    <div class="mb-3">
+                        <label for="fileInput" class="form-label">Upload File for Analysis</label>
+                        <input type="file" class="form-control" id="fileInput" 
+                               accept=".pdf,.docx,.pptx,.txt,.jpg,.jpeg,.png,.gif,.bmp,.webp">
+                        <div class="form-text">Supported: PDF, Word, PowerPoint, Text, Images</div>
+                    </div>
+                </div>
+
+                <!-- Message Input -->
+                <div class="card-footer">
+                    <div class="input-group">
+                        <select class="form-select" id="subjectSelect" style="max-width: 200px;">
+                            <option value="">General Chat</option>
+                            {% for subject in subjects %}
+                            <option value="{{ subject.name }}">{{ subject.name }}</option>
+                            {% endfor %}
+                        </select>
+                        <input type="text" class="form-control" id="messageInput" 
+                               placeholder="Type your message..." onkeypress="handleKeyPress(event)">
+                        <button class="btn btn-primary" onclick="sendMessage()">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let currentSessionId = {% if current_session %}{{ current_session.id }}{% else %}null{% endif %};
+
+// Load chat history on page load
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Page loaded, current session:', currentSessionId);
+    if (currentSessionId) {
+        loadChatHistory(currentSessionId);
+    }
+});
+
+function startNewChat() {
+    console.log('Starting new chat');
+    currentSessionId = null;
+    document.getElementById('chatMessages').innerHTML = `
+        <div class="text-center text-muted">
+            <i class="fas fa-robot fa-3x mb-3"></i>
+            <h5>Welcome to CLARIFAI Chat!</h5>
+            <p>Ask me anything about your studies or upload files for analysis.</p>
+        </div>
+    `;
+    document.getElementById('chatTitle').textContent = 'New Chat';
+    document.getElementById('messageInput').value = '';
+}
+
+function loadChatSession(sessionId) {
+    console.log('Loading chat session:', sessionId);
+    currentSessionId = sessionId;
+    loadChatHistory(sessionId);
+    
+    // Update active session in sidebar
+    document.querySelectorAll('.chat-session-item').forEach(item => {
+        item.classList.remove('active');
+    });
+    document.querySelector(`[data-session-id="${sessionId}"]`).classList.add('active');
+}
+
+function loadChatHistory(sessionId) {
+    console.log('Loading chat history for session:', sessionId);
+    fetch(`/api/chat-history?session_id=${sessionId}`)
+        .then(response => {
+            console.log('Chat history response:', response.status);
+            return response.json();
+        })
+        .then(data => {
+            console.log('Chat history data:', data);
+            displayMessages(data.messages);
+        })
+        .catch(error => {
+            console.error('Error loading chat history:', error);
+        });
+}
+
+function displayMessages(messages) {
+    console.log('Displaying messages:', messages);
+    const chatContainer = document.getElementById('chatMessages');
+    chatContainer.innerHTML = '';
+    
+    if (messages.length === 0) {
+        chatContainer.innerHTML = `
+            <div class="text-center text-muted">
+                <i class="fas fa-robot fa-3x mb-3"></i>
+                <h5>Welcome to CLARIFAI Chat!</h5>
+                <p>Ask me anything about your studies or upload files for analysis.</p>
+            </div>
+        `;
+        return;
+    }
+    
+    messages.forEach(message => {
+        const messageDiv = createMessageElement(message);
+        chatContainer.appendChild(messageDiv);
+    });
+    
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+}
+
+function createMessageElement(message) {
+    console.log('Creating message element:', message);
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `mb-3 ${message.type === 'user' ? 'text-end' : 'text-start'}`;
+    
+    const messageContent = document.createElement('div');
+    messageContent.className = `d-inline-block p-3 rounded ${
+        message.type === 'user' ? 'bg-primary text-white' : 'bg-light'
+    }`;
+    messageContent.style.maxWidth = '80%';
+    messageContent.textContent = message.content;
+    
+    messageDiv.appendChild(messageContent);
+    
+    // Add timestamp
+    const timestamp = document.createElement('small');
+    timestamp.className = 'text-muted d-block mt-1';
+    timestamp.textContent = new Date(message.timestamp).toLocaleTimeString();
+    messageDiv.appendChild(timestamp);
+    
+    return messageDiv;
+}
+
+function sendMessage() {
+    console.log('Send message called');
+    const messageInput = document.getElementById('messageInput');
+    const subjectSelect = document.getElementById('subjectSelect');
+    const message = messageInput.value.trim();
+    
+    console.log('Message:', message);
+    
+    if (!message) {
+        console.log('No message to send');
+        return;
+    }
+    
+    // Add user message to chat
+    const userMessage = {
+        type: 'user',
+        content: message,
+        timestamp: new Date().toISOString()
+    };
+    
+    const chatContainer = document.getElementById('chatMessages');
+    const welcomeMessage = document.getElementById('welcomeMessage');
+    if (welcomeMessage) {
+        welcomeMessage.remove();
+    }
+    
+    chatContainer.appendChild(createMessageElement(userMessage));
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+    
+    // Clear input
+    messageInput.value = '';
+    
+    // Send to API
+    const requestData = {
+        message: message,
+        subject_prompt: subjectSelect.value,
+        session_id: currentSessionId || null
+    };
+    
+    console.log('Sending request:', requestData);
+    
+    fetch('/api/chat', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(requestData)
+    })
+    .then(response => {
+        console.log('API response status:', response.status);
+        return response.json();
+    })
+    .then(data => {
+        console.log('API response data:', data);
+        if (data.error) {
+            throw new Error(data.error);
+        }
+        
+        // Update session ID if new session was created
+        if (data.session_id && !currentSessionId) {
+            currentSessionId = data.session_id;
+            console.log('New session created:', currentSessionId);
+        }
+        
+        // Add bot response
+        const botMessage = {
+            type: 'assistant',
+            content: data.message,
+            timestamp: new Date().toISOString()
+        };
+        
+        chatContainer.appendChild(createMessageElement(botMessage));
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+        
+        // Update chat sessions list
+        updateChatSessionsList();
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        const errorMessage = {
+            type: 'assistant',
+            content: 'Sorry, I encountered an error. Please try again.',
+            timestamp: new Date().toISOString()
+        };
+        chatContainer.appendChild(createMessageElement(errorMessage));
+    });
+}
+
+function handleKeyPress(event) {
+    if (event.key === 'Enter') {
+        sendMessage();
+    }
+}
+
+function toggleFileUpload() {
+    const fileArea = document.getElementById('fileUploadArea');
+    
+    if (fileArea.style.display === 'none') {
+        fileArea.style.display = 'block';
+    } else {
+        fileArea.style.display = 'none';
+    }
+}
+
+// File upload handling
+document.getElementById('fileInput').addEventListener('change', function(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    
+    console.log('File selected:', file.name);
+    
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const base64Data = e.target.result;
+        
+        const requestData = {
+            message: `Please analyze this file: ${file.name}`,
+            file_data: base64Data,
+            file_name: file.name,
+            session_id: currentSessionId || null
+        };
+        
+        console.log('Sending file:', file.name);
+        
+        fetch('/api/chat', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(requestData)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                throw new Error(data.error);
+            }
+            
+            // Update session ID if new session was created
+            if (data.session_id && !currentSessionId) {
+                currentSessionId = data.session_id;
+            }
+            
+            // Add file analysis response
+            const fileMessage = {
+                type: 'assistant',
+                content: data.message,
+                timestamp: new Date().toISOString()
+            };
+            
+            const chatContainer = document.getElementById('chatMessages');
+            const welcomeMessage = document.getElementById('welcomeMessage');
+            if (welcomeMessage) {
+                welcomeMessage.remove();
+            }
+            
+            chatContainer.appendChild(createMessageElement(fileMessage));
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+            
+            // Hide file upload area
+            document.getElementById('fileUploadArea').style.display = 'none';
+            
+            // Update chat sessions list
+            updateChatSessionsList();
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error uploading file: ' + error.message);
+        });
+    };
+    
+    reader.readAsDataURL(file);
+});
+
+function updateChatSessionsList() {
+    fetch('/api/chat-sessions')
+        .then(response => response.json())
+        .then(data => {
+            const sessionsList = document.getElementById('chatSessionsList');
+            sessionsList.innerHTML = '';
+            
+            data.sessions.forEach(session => {
+                const sessionItem = document.createElement('a');
+                sessionItem.href = '#';
+                sessionItem.className = 'list-group-item list-group-item-action chat-session-item';
+                sessionItem.setAttribute('data-session-id', session.session_id);
+                sessionItem.onclick = () => loadChatSession(session.session_id);
+                
+                sessionItem.innerHTML = `
+                    <div class="d-flex w-100 justify-content-between">
+                        <h6 class="mb-1">${session.title}</h6>
+                        <small>${new Date(session.last_message_time).toLocaleDateString()}</small>
+                    </div>
+                    <p class="mb-1 small text-muted">${session.message_count} messages</p>
+                `;
+                
+                sessionsList.appendChild(sessionItem);
+            });
+        })
+        .catch(error => {
+            console.error('Error updating chat sessions:', error);
+        });
+}
+</script>
+{% endblock %}

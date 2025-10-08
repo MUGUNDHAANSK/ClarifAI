@@ -1,0 +1,281 @@
+{% extends "base.html" %}
+
+{% block title %}{{ challenge.title }} - CLARIFAI{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('challenges') }}">Challenges</a></li>
+                    <li class="breadcrumb-item active">{{ challenge.title }}</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Challenge Overview -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">{{ challenge.title }}</h4>
+                        <span class="badge bg-{{ 'primary' if challenge.challenge_type == 'quiz' else 'success' if challenge.challenge_type == 'coding' else 'warning' if challenge.challenge_type == 'speed_run' else 'danger' }}">
+                            {{ challenge.challenge_type.replace('_', ' ').title() }}
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">{{ challenge.description }}</p>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-3">
+                            <small class="text-muted">
+                                <i class="fas fa-book"></i> {{ challenge.subject.name }}
+                            </small>
+                        </div>
+                        <div class="col-md-3">
+                            <small class="text-muted">
+                                <i class="fas fa-signal"></i> {{ challenge.difficulty_level.title() }}
+                            </small>
+                        </div>
+                        <div class="col-md-3">
+                            <small class="text-muted">
+                                <i class="fas fa-users"></i> {{ challenge.current_participants }}/{{ challenge.max_participants }} participants
+                            </small>
+                        </div>
+                        <div class="col-md-3">
+                            <small class="text-muted">
+                                <i class="fas fa-star"></i> {{ challenge.points_reward }} points
+                            </small>
+                        </div>
+                    </div>
+
+                    {% if challenge.time_limit %}
+                    <div class="mb-3">
+                        <small class="text-muted">
+                            <i class="fas fa-clock"></i> Time Limit: {{ challenge.time_limit }} minutes
+                        </small>
+                    </div>
+                    {% endif %}
+
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-primary" onclick="joinChallenge()">
+                            <i class="fas fa-play"></i> Join Challenge
+                        </button>
+                        <button class="btn btn-outline-secondary" onclick="shareChallenge()">
+                            <i class="fas fa-share"></i> Share
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Challenge Instructions -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Challenge Instructions</h5>
+                </div>
+                <div class="card-body">
+                    {% if challenge.challenge_type == 'quiz' %}
+                    <h6>Quiz Challenge Rules:</h6>
+                    <ul>
+                        <li>Answer all questions to the best of your ability</li>
+                        <li>You have {{ challenge.time_limit or 'unlimited' }} minutes to complete</li>
+                        <li>Each correct answer earns you points</li>
+                        <li>Review your answers before submitting</li>
+                    </ul>
+                    {% elif challenge.challenge_type == 'coding' %}
+                    <h6>Coding Challenge Rules:</h6>
+                    <ul>
+                        <li>Write clean, efficient code</li>
+                        <li>Test your solution with provided test cases</li>
+                        <li>Follow best coding practices</li>
+                        <li>Comments are encouraged but not required</li>
+                    </ul>
+                    {% elif challenge.challenge_type == 'speed_run' %}
+                    <h6>Speed Run Rules:</h6>
+                    <ul>
+                        <li>Complete the tasks as quickly as possible</li>
+                        <li>Accuracy is important - wrong answers reduce your score</li>
+                        <li>Time is tracked automatically</li>
+                        <li>Focus on both speed and correctness</li>
+                    </ul>
+                    {% else %}
+                    <h6>Tournament Rules:</h6>
+                    <ul>
+                        <li>Compete against other participants</li>
+                        <li>Highest scores win prizes</li>
+                        <li>Fair play is expected</li>
+                        <li>Results are final</li>
+                    </ul>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Challenge Content -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Challenge Content</h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center py-5">
+                        <i class="fas fa-{{ 'question-circle' if challenge.challenge_type == 'quiz' else 'code' if challenge.challenge_type == 'coding' else 'stopwatch' if challenge.challenge_type == 'speed_run' else 'trophy' }} fa-3x text-muted mb-3"></i>
+                        <h4 class="text-muted">Challenge Content</h4>
+                        <p class="text-muted">Join the challenge to access the content and start competing!</p>
+                        <button class="btn btn-primary" onclick="joinChallenge()">
+                            <i class="fas fa-play"></i> Start Challenge
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <!-- Challenge Stats -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Challenge Statistics</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6 mb-3">
+                            <h4 class="text-primary mb-0">{{ challenge.current_participants }}</h4>
+                            <small class="text-muted">Participants</small>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <h4 class="text-success mb-0">{{ challenge.points_reward }}</h4>
+                            <small class="text-muted">Points</small>
+                        </div>
+                        <div class="col-6">
+                            <h4 class="text-info mb-0">{{ challenge.difficulty_level.title() }}</h4>
+                            <small class="text-muted">Difficulty</small>
+                        </div>
+                        <div class="col-6">
+                            <h4 class="text-warning mb-0">{{ challenge.time_limit or '∞' }}</h4>
+                            <small class="text-muted">Minutes</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Leaderboard -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Leaderboard</h5>
+                </div>
+                <div class="card-body">
+                    {% if leaderboard %}
+                        {% for entry in leaderboard[:10] %}
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="me-3">
+                                {% if entry.rank == 1 %}
+                                <i class="fas fa-medal text-warning"></i>
+                                {% elif entry.rank == 2 %}
+                                <i class="fas fa-medal text-secondary"></i>
+                                {% elif entry.rank == 3 %}
+                                <i class="fas fa-medal text-warning"></i>
+                                {% else %}
+                                <span class="badge bg-light text-dark">{{ entry.rank }}</span>
+                                {% endif %}
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="small">{{ entry.username }}</div>
+                                <small class="text-muted">{{ entry.score }} points</small>
+                            </div>
+                            <div class="text-end">
+                                <small class="text-muted">{{ entry.time_taken }}s</small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted text-center">No participants yet. Be the first to join!</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Challenge Info -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Challenge Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <h6 class="small text-muted mb-1">Created by</h6>
+                        <p class="mb-0">{{ challenge.created_by.username }}</p>
+                    </div>
+                    <div class="mb-3">
+                        <h6 class="small text-muted mb-1">Created on</h6>
+                        <p class="mb-0">{{ challenge.created_at.strftime('%B %d, %Y') }}</p>
+                    </div>
+                    <div class="mb-3">
+                        <h6 class="small text-muted mb-1">Status</h6>
+                        <span class="badge bg-{{ 'success' if challenge.status == 'active' else 'secondary' }}">
+                            {{ challenge.status.title() }}
+                        </span>
+                    </div>
+                    {% if challenge.start_time %}
+                    <div class="mb-3">
+                        <h6 class="small text-muted mb-1">Start Time</h6>
+                        <p class="mb-0">{{ challenge.start_time.strftime('%B %d, %Y at %I:%M %p') }}</p>
+                    </div>
+                    {% endif %}
+                    {% if challenge.end_time %}
+                    <div>
+                        <h6 class="small text-muted mb-1">End Time</h6>
+                        <p class="mb-0">{{ challenge.end_time.strftime('%B %d, %Y at %I:%M %p') }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function joinChallenge() {
+    if (confirm('Are you sure you want to join this challenge?')) {
+        fetch('/api/join-challenge', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                challenge_id: {{ challenge.id }}
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Successfully joined the challenge!');
+                location.reload();
+            } else {
+                alert('Error: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while joining the challenge.');
+        });
+    }
+}
+
+function shareChallenge() {
+    if (navigator.share) {
+        navigator.share({
+            title: '{{ challenge.title }}',
+            text: '{{ challenge.description }}',
+            url: window.location.href
+        });
+    } else {
+        // Fallback: copy to clipboard
+        navigator.clipboard.writeText(window.location.href).then(() => {
+            alert('Challenge link copied to clipboard!');
+        });
+    }
+}
+</script>
+{% endblock %}

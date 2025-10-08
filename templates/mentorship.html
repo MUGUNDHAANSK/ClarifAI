@@ -1,0 +1,322 @@
+{% extends "base.html" %}
+
+{% block title %}Mentorship - CLARIFAI{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 mb-0">Mentorship Program</h1>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#findMentorModal">
+                    <i class="fas fa-search"></i> Find a Mentor
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mentorship Overview -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-gradient-primary text-white">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h4 class="mb-3">Connect with Expert Mentors</h4>
+                            <p class="mb-0">Get personalized guidance from experienced learners and professionals. Our AI-powered matching system connects you with mentors who can help you achieve your learning goals.</p>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <i class="fas fa-handshake fa-4x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- My Mentorship History -->
+    {% if mentorship_history %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <h4 class="mb-3">My Mentorship History</h4>
+        </div>
+    </div>
+    <div class="row mb-5">
+        {% for mentorship in mentorship_history %}
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0">{{ mentorship.subject }}</h6>
+                    <span class="badge bg-{{ 'success' if mentorship.status == 'active' else 'secondary' if mentorship.status == 'completed' else 'warning' }}">
+                        {{ mentorship.status.title() }}
+                    </span>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <small class="text-muted">
+                            {% if mentorship.is_mentor %}
+                            <i class="fas fa-user-graduate"></i> Mentoring: {{ mentorship.mentee }}
+                            {% else %}
+                            <i class="fas fa-user"></i> Mentored by: {{ mentorship.mentor }}
+                            {% endif %}
+                        </small>
+                    </div>
+
+                    {% if mentorship.goals %}
+                    <div class="mb-3">
+                        <h6 class="small text-muted mb-1">Learning Goals:</h6>
+                        <ul class="list-unstyled small">
+                            {% for goal in mentorship.goals[:3] %}
+                            <li><i class="fas fa-check text-success me-1"></i>{{ goal }}</li>
+                            {% endfor %}
+                            {% if mentorship.goals|length > 3 %}
+                            <li class="text-muted">... and {{ mentorship.goals|length - 3 }} more</li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                    {% endif %}
+
+                    {% if mentorship.progress_notes %}
+                    <div class="mb-3">
+                        <h6 class="small text-muted mb-1">Progress Notes:</h6>
+                        <p class="small">{{ mentorship.progress_notes[:100] }}{% if mentorship.progress_notes|length > 100 %}...{% endif %}</p>
+                    </div>
+                    {% endif %}
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            Started {{ mentorship.started_at.strftime('%b %d, %Y') }}
+                        </small>
+                        {% if mentorship.status == 'active' %}
+                        <button class="btn btn-sm btn-outline-primary" onclick="viewMentorship({{ mentorship.id }})">
+                            View Details
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Career Paths -->
+    <div class="row">
+        <div class="col-12">
+            <h4 class="mb-3">Explore Career Paths</h4>
+        </div>
+    </div>
+
+    <div class="row">
+        {% for career in career_paths %}
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h6 class="mb-0">{{ career.name }}</h6>
+                </div>
+                <div class="card-body">
+                    <p class="card-text text-muted">{{ career.description }}</p>
+                    
+                    <div class="mb-3">
+                        <small class="text-muted">
+                            <i class="fas fa-industry"></i> {{ career.industry }}
+                            <span class="ms-3">
+                                <i class="fas fa-dollar-sign"></i> {{ career.salary_range }}
+                            </span>
+                        </small>
+                    </div>
+
+                    <div class="mb-3">
+                        <small class="text-muted">
+                            <i class="fas fa-chart-line"></i> {{ career.growth_projection }}
+                        </small>
+                    </div>
+
+                    {% if career.required_skills %}
+                    <div class="mb-3">
+                        <h6 class="small text-muted mb-1">Required Skills:</h6>
+                        <div class="d-flex flex-wrap gap-1">
+                            {% for skill in career.required_skills[:4] %}
+                            <span class="badge bg-light text-dark">{{ skill }}</span>
+                            {% endfor %}
+                            {% if career.required_skills|length > 4 %}
+                            <span class="badge bg-light text-dark">+{{ career.required_skills|length - 4 }} more</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            <i class="fas fa-graduation-cap"></i> {{ career.education_requirements[0] if career.education_requirements else 'Various' }}
+                        </small>
+                        <button class="btn btn-sm btn-primary" onclick="findMentorsForCareer({{ career.id }})">
+                            Find Mentors
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if not career_paths %}
+    <div class="row">
+        <div class="col-12">
+            <div class="text-center py-5">
+                <i class="fas fa-briefcase fa-3x text-muted mb-3"></i>
+                <h4 class="text-muted">No Career Paths Available</h4>
+                <p class="text-muted">Career guidance features coming soon!</p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Find Mentor Modal -->
+<div class="modal fade" id="findMentorModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Find a Mentor</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="findMentorForm">
+                    <div class="mb-3">
+                        <label for="mentorSubject" class="form-label">Subject Area</label>
+                        <select class="form-select" id="mentorSubject" required>
+                            <option value="">Choose a subject...</option>
+                            <option value="1">Mathematics</option>
+                            <option value="2">Physics</option>
+                            <option value="3">Chemistry</option>
+                            <option value="4">Computer Science</option>
+                            <option value="5">Biology</option>
+                            <option value="6">English</option>
+                            <option value="7">History</option>
+                            <option value="8">Geography</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="mentorGoals" class="form-label">Learning Goals</label>
+                        <textarea class="form-control" id="mentorGoals" rows="3" 
+                                  placeholder="Describe what you want to learn or achieve..."></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="mentorTimeline" class="form-label">Preferred Timeline</label>
+                        <select class="form-select" id="mentorTimeline">
+                            <option value="1-2 weeks">1-2 weeks</option>
+                            <option value="1 month">1 month</option>
+                            <option value="2-3 months" selected>2-3 months</option>
+                            <option value="6 months">6 months</option>
+                            <option value="1 year">1 year</option>
+                        </select>
+                    </div>
+                </form>
+                <div id="mentorResults" class="mt-4" style="display: none;">
+                    <!-- Mentor results will appear here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="searchMentors()">Search Mentors</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function searchMentors() {
+    const subjectId = document.getElementById('mentorSubject').value;
+    
+    if (!subjectId) {
+        alert('Please select a subject area.');
+        return;
+    }
+    
+    fetch('/api/find-mentors', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            subject_id: parseInt(subjectId)
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.mentors) {
+            displayMentors(data.mentors);
+        } else {
+            alert('Error: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred while searching for mentors.');
+    });
+}
+
+function displayMentors(mentors) {
+    const container = document.getElementById('mentorResults');
+    let html = '<h6>Available Mentors:</h6>';
+    
+    if (mentors.length === 0) {
+        html += '<p class="text-muted">No mentors found for this subject. Try a different subject or check back later.</p>';
+    } else {
+        mentors.forEach(mentor => {
+            html += `
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <h6 class="mb-1">${mentor.full_name || mentor.username}</h6>
+                                <p class="small text-muted mb-2">${mentor.bio || 'No bio available'}</p>
+                                <div class="d-flex gap-3">
+                                    <small class="text-muted">
+                                        <i class="fas fa-star"></i> Level ${mentor.level}
+                                    </small>
+                                    <small class="text-muted">
+                                        <i class="fas fa-coins"></i> ${mentor.total_points} points
+                                    </small>
+                                    <small class="text-muted">
+                                        <i class="fas fa-chart-line"></i> ${Math.round(mentor.skill_level * 100)}% mastery
+                                    </small>
+                                </div>
+                            </div>
+                            <div class="col-md-4 text-end">
+                                <button class="btn btn-sm btn-primary" onclick="requestMentorship(${mentor.user_id})">
+                                    Request Mentorship
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+    }
+    
+    container.innerHTML = html;
+    container.style.display = 'block';
+}
+
+function requestMentorship(mentorId) {
+    if (confirm('Are you sure you want to request mentorship from this mentor?')) {
+        // Implementation for mentorship request
+        alert('Mentorship request feature coming soon!');
+    }
+}
+
+function findMentorsForCareer(careerId) {
+    // Implementation for finding mentors for specific career paths
+    alert('Career-specific mentor matching coming soon!');
+}
+
+function viewMentorship(mentorshipId) {
+    // Implementation for viewing mentorship details
+    alert('Mentorship details view coming soon!');
+}
+</script>
+{% endblock %}

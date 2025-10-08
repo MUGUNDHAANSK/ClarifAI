@@ -1,0 +1,470 @@
+{% extends "base.html" %}
+
+{% block title %}Profile - CLARIFAI{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-lg-4 mb-4">
+            <!-- Profile Card -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="profile-avatar mb-3">
+                        <img src="https://ui-avatars.com/api/?name=Student&background=007bff&color=fff&size=120" 
+                             alt="Profile" class="rounded-circle mb-3" id="profileImage">
+                        <div class="avatar-overlay">
+                            <button class="btn btn-sm btn-light rounded-circle" onclick="changeAvatar()">
+                                <i class="fas fa-camera"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <h4 class="mb-1">Student</h4>
+                    <p class="text-muted mb-3">Learning Enthusiast</p>
+                    
+                    <div class="profile-stats row text-center mb-3">
+                        <div class="col-4">
+                            <div class="stat-value h5 mb-0 text-primary">{{ user_level }}</div>
+                            <small class="text-muted">Level</small>
+                        </div>
+                        <div class="col-4">
+                            <div class="stat-value h5 mb-0 text-success">{{ user_points }}</div>
+                            <small class="text-muted">Points</small>
+                        </div>
+                        <div class="col-4">
+                            <div class="stat-value h5 mb-0 text-warning">{{ user_badges|length }}</div>
+                            <small class="text-muted">Badges</small>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#editProfileModal">
+                            <i class="fas fa-edit me-2"></i>Edit Profile
+                        </button>
+                        <button class="btn btn-outline-secondary">
+                            <i class="fas fa-share-alt me-2"></i>Share Profile
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Stats -->
+            <div class="card border-0 shadow-sm mt-4">
+                <div class="card-header bg-white border-0">
+                    <h6 class="mb-0">
+                        <i class="fas fa-chart-bar me-2"></i>Quick Stats
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="stat-item d-flex justify-content-between align-items-center mb-3">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-fire text-danger me-3"></i>
+                            <span>Current Streak</span>
+                        </div>
+                        <span class="fw-bold">{{ user_streak }} days</span>
+                    </div>
+                    
+                    <div class="stat-item d-flex justify-content-between align-items-center mb-3">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-question-circle text-info me-3"></i>
+                            <span>Questions Asked</span>
+                        </div>
+                        <span class="fw-bold">47</span>
+                    </div>
+                    
+                    <div class="stat-item d-flex justify-content-between align-items-center mb-3">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-upload text-success me-3"></i>
+                            <span>Files Uploaded</span>
+                        </div>
+                        <span class="fw-bold">12</span>
+                    </div>
+                    
+                    <div class="stat-item d-flex justify-content-between align-items-center">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-clock text-secondary me-3"></i>
+                            <span>Study Time</span>
+                        </div>
+                        <span class="fw-bold">24h 30m</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-8">
+            <!-- Learning Overview -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white border-0">
+                    <h5 class="mb-0">
+                        <i class="fas fa-graduation-cap me-2"></i>Learning Overview
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <div class="learning-metric">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <h6 class="mb-0">Level Progress</h6>
+                                    <span class="text-muted">Level {{ user_level }}</span>
+                                </div>
+                                <div class="progress mb-2" style="height: 12px;">
+                                    <div class="progress-bar bg-primary" role="progressbar" style="width: 75%" data-value="75"></div>
+                                </div>
+                                <small class="text-muted">750/1000 XP to next level</small>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-4">
+                            <div class="learning-metric">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <h6 class="mb-0">Weekly Goal</h6>
+                                    <span class="text-muted">8/10 questions</span>
+                                </div>
+                                <div class="progress mb-2" style="height: 12px;">
+                                    <div class="progress-bar bg-success" role="progressbar" style="width: 80%" data-value="80"></div>
+                                </div>
+                                <small class="text-muted">2 more questions this week</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-12">
+                            <h6 class="mb-3">Subject Mastery</h6>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <div class="subject-mastery">
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <span><i class="fas fa-calculator text-primary me-2"></i>Mathematics</span>
+                                            <span class="fw-bold">85%</span>
+                                        </div>
+                                        <div class="progress" style="height: 6px;">
+                                            <div class="progress-bar bg-primary" role="progressbar" style="width: 85%" data-value="85"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    <div class="subject-mastery">
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <span><i class="fas fa-laptop-code text-warning me-2"></i>Computer Science</span>
+                                            <span class="fw-bold">91%</span>
+                                        </div>
+                                        <div class="progress" style="height: 6px;">
+                                            <div class="progress-bar bg-warning" role="progressbar" style="width: 91%" data-value="91"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    <div class="subject-mastery">
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <span><i class="fas fa-atom text-success me-2"></i>Physics</span>
+                                            <span class="fw-bold">72%</span>
+                                        </div>
+                                        <div class="progress" style="height: 6px;">
+                                            <div class="progress-bar bg-success" role="progressbar" style="width: 72%" data-value="72"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    <div class="subject-mastery">
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <span><i class="fas fa-flask text-info me-2"></i>Chemistry</span>
+                                            <span class="fw-bold">68%</span>
+                                        </div>
+                                        <div class="progress" style="height: 6px;">
+                                            <div class="progress-bar bg-info" role="progressbar" style="width: 68%" data-value="68"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Recent Badges -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white border-0">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="fas fa-medal me-2"></i>Recent Badges
+                        </h5>
+                        <a href="{{ url_for('achievements') }}" class="btn btn-sm btn-outline-primary">View All</a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <div class="badge-showcase text-center p-3 border rounded">
+                                <div class="badge-icon mb-2">🤔</div>
+                                <h6 class="mb-1">Curious Learner</h6>
+                                <small class="text-muted">Asked 10 questions</small>
+                                <div class="mt-2">
+                                    <span class="badge bg-success">Earned</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4 mb-3">
+                            <div class="badge-showcase text-center p-3 border rounded">
+                                <div class="badge-icon mb-2">📚</div>
+                                <h6 class="mb-1">Study Buddy</h6>
+                                <small class="text-muted">Uploaded first material</small>
+                                <div class="mt-2">
+                                    <span class="badge bg-success">Earned</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4 mb-3">
+                            <div class="badge-showcase text-center p-3 border rounded">
+                                <div class="badge-icon mb-2">🎯</div>
+                                <h6 class="mb-1">First Question</h6>
+                                <small class="text-muted">Asked first question</small>
+                                <div class="mt-2">
+                                    <span class="badge bg-success">Earned</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Activity Feed -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0">
+                    <h5 class="mb-0">
+                        <i class="fas fa-history me-2"></i>Recent Activity
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="activity-feed">
+                        <div class="activity-item d-flex align-items-start mb-3">
+                            <div class="activity-icon bg-primary bg-opacity-10 rounded-circle me-3 p-2">
+                                <i class="fas fa-question-circle text-primary"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <div class="fw-semibold">Asked about calculus derivatives</div>
+                                        <small class="text-muted">Mathematics</small>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="badge bg-primary">+10 pts</span>
+                                        <div><small class="text-muted">2 hours ago</small></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="activity-item d-flex align-items-start mb-3">
+                            <div class="activity-icon bg-success bg-opacity-10 rounded-circle me-3 p-2">
+                                <i class="fas fa-upload text-success"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <div class="fw-semibold">Uploaded physics notes</div>
+                                        <small class="text-muted">Physics</small>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="badge bg-success">+25 pts</span>
+                                        <div><small class="text-muted">1 day ago</small></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="activity-item d-flex align-items-start mb-3">
+                            <div class="activity-icon bg-warning bg-opacity-10 rounded-circle me-3 p-2">
+                                <i class="fas fa-medal text-warning"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <div class="fw-semibold">Earned "Curious Learner" badge</div>
+                                        <small class="text-muted">Achievement</small>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="badge bg-warning">Badge!</span>
+                                        <div><small class="text-muted">2 days ago</small></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center mt-3">
+                        <a href="{{ url_for('progress') }}" class="btn btn-outline-primary btn-sm">
+                            View Full Activity
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Profile Modal -->
+<div class="modal fade" id="editProfileModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-user-edit me-2"></i>Edit Profile
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="profileForm">
+                    <div class="mb-3">
+                        <label for="displayName" class="form-label">Display Name</label>
+                        <input type="text" class="form-control" id="displayName" value="Student">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="bio" class="form-label">Bio</label>
+                        <textarea class="form-control" id="bio" rows="3" placeholder="Tell us about yourself...">Learning Enthusiast</textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="favoriteSubjects" class="form-label">Favorite Subjects</label>
+                        <select class="form-select" id="favoriteSubjects" multiple>
+                            <option value="math" selected>Mathematics</option>
+                            <option value="physics">Physics</option>
+                            <option value="chemistry">Chemistry</option>
+                            <option value="cs" selected>Computer Science</option>
+                            <option value="biology">Biology</option>
+                            <option value="history">History</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="learningGoals" class="form-label">Learning Goals</label>
+                        <textarea class="form-control" id="learningGoals" rows="2" placeholder="What do you want to achieve?"></textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="publicProfile" checked>
+                            <label class="form-check-label" for="publicProfile">
+                                Make profile public
+                            </label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveProfile()">
+                    <i class="fas fa-save me-2"></i>Save Changes
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<style>
+.profile-avatar {
+    position: relative;
+    display: inline-block;
+}
+
+.avatar-overlay {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+}
+
+.badge-icon {
+    font-size: 2rem;
+}
+
+.badge-showcase {
+    transition: all 0.3s ease;
+}
+
+.badge-showcase:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.activity-icon {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.stat-item {
+    padding: 8px 0;
+    border-bottom: 1px solid #f1f3f4;
+}
+
+.stat-item:last-child {
+    border-bottom: none;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Animate progress bars
+    const progressBars = document.querySelectorAll('.progress-bar[data-value]');
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const bar = entry.target;
+                const targetValue = parseInt(bar.getAttribute('data-value'));
+                CLARIFAI.animateProgressBar(bar, targetValue);
+                observer.unobserve(bar);
+            }
+        });
+    });
+    
+    progressBars.forEach(bar => observer.observe(bar));
+    
+    // Add hover effects to badge showcases
+    document.querySelectorAll('.badge-showcase').forEach(badge => {
+        badge.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-3px)';
+            this.style.transition = 'transform 0.3s ease';
+        });
+        
+        badge.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+        });
+    });
+});
+
+function changeAvatar() {
+    const colors = ['007bff', '28a745', '17a2b8', 'ffc107', 'dc3545', '6f42c1'];
+    const randomColor = colors[Math.floor(Math.random() * colors.length)];
+    const profileImage = document.getElementById('profileImage');
+    profileImage.src = `https://ui-avatars.com/api/?name=Student&background=${randomColor}&color=fff&size=120`;
+    
+    CLARIFAI.showNotification('Avatar updated!', 'success', 2000);
+}
+
+function saveProfile() {
+    const displayName = document.getElementById('displayName').value;
+    const bio = document.getElementById('bio').value;
+    
+    // In a real app, this would send data to the server
+    CLARIFAI.showNotification('Profile updated successfully!', 'success');
+    
+    // Close modal
+    const modal = bootstrap.Modal.getInstance(document.getElementById('editProfileModal'));
+    modal.hide();
+    
+    // Update profile display
+    document.querySelector('h4').textContent = displayName;
+    document.querySelector('.text-muted').textContent = bio;
+}
+</script>
+{% endblock %}

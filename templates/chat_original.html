@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}Chat - CLARIFAI{% endblock %}
+
+{% block extra_head %}
+<style>
+    .chat-container {
+        height: calc(100vh - 200px);
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .chat-messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 20px;
+        background: #f8f9fa;
+        border-radius: 10px;
+        margin-bottom: 20px;
+    }
+    
+    .message {
+        margin-bottom: 15px;
+        padding: 10px 15px;
+        border-radius: 15px;
+        max-width: 70%;
+        word-wrap: break-word;
+    }
+    
+    .user-message {
+        background: #007bff;
+        color: white;
+        margin-left: auto;
+        text-align: right;
+    }
+    
+    .bot-message {
+        background: white;
+        color: #333;
+        border: 1px solid #dee2e6;
+    }
+    
+    .chat-input {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .chat-input input {
+        flex: 1;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 25px;
+        outline: none;
+    }
+    
+    .chat-input button {
+        padding: 10px 20px;
+        background: #007bff;
+        color: white;
+        border: none;
+        border-radius: 25px;
+        cursor: pointer;
+    }
+    
+    .chat-input button:hover {
+        background: #0056b3;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="text-center mb-4">CLARIFAI Chat Assistant</h2>
+            
+            <div class="chat-container">
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message bot-message">
+                        <strong>CLARIFAI:</strong> Hello! I'm your AI learning assistant. How can I help you today?
+                    </div>
+                </div>
+                
+                <div class="chat-input">
+                    <input type="text" id="messageInput" placeholder="Type your message here..." onkeypress="handleKeyPress(event)">
+                    <button onclick="sendMessage()">Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function sendMessage() {
+    console.log('Send button clicked');
+    
+    const messageInput = document.getElementById('messageInput');
+    const message = messageInput.value.trim();
+    
+    console.log('Message:', message);
+    
+    if (!message) {
+        console.log('No message to send');
+        return;
+    }
+    
+    // Add user message to chat
+    const chatMessages = document.getElementById('chatMessages');
+    chatMessages.innerHTML += '<div class="message user-message"><strong>You:</strong> ' + message + '</div>';
+    
+    // Clear input
+    messageInput.value = '';
+    
+    // Scroll to bottom
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+    
+    console.log('Sending to API...');
+    
+    // Send to API
+    fetch('/api/chat', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            message: message,
+            subject_prompt: '',
+            session_id: null
+        })
+    })
+    .then(response => {
+        console.log('Response received:', response.status);
+        return response.json();
+    })
+    .then(data => {
+        console.log('Data received:', data);
+        // Add bot response
+        chatMessages.innerHTML += '<div class="message bot-message"><strong>CLARIFAI:</strong> ' + data.message + '</div>';
+        
+        // Scroll to bottom
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        // Add error message
+        chatMessages.innerHTML += '<div class="message bot-message"><strong>CLARIFAI:</strong> Sorry, I encountered an error. Please try again.</div>';
+        
+        // Scroll to bottom
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    });
+}
+
+function handleKeyPress(event) {
+    if (event.key === 'Enter') {
+        sendMessage();
+    }
+}
+
+// Test if function is loaded
+console.log('Chat script loaded');
+</script>
+{% endblock %}

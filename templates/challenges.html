@@ -1,0 +1,302 @@
+{% extends "base.html" %}
+
+{% block title %}Challenges - CLARIFAI{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 mb-0">Challenges & Tournaments</h1>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createChallengeModal">
+                    <i class="fas fa-plus"></i> Create Challenge
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Challenge Types -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Challenge Types</h5>
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <div class="text-center p-3 border rounded">
+                                <i class="fas fa-question-circle fa-2x text-primary mb-2"></i>
+                                <h6>Quiz Challenges</h6>
+                                <p class="small text-muted">Test your knowledge with timed quizzes</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="text-center p-3 border rounded">
+                                <i class="fas fa-code fa-2x text-success mb-2"></i>
+                                <h6>Coding Challenges</h6>
+                                <p class="small text-muted">Solve programming problems</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="text-center p-3 border rounded">
+                                <i class="fas fa-stopwatch fa-2x text-warning mb-2"></i>
+                                <h6>Speed Runs</h6>
+                                <p class="small text-muted">Complete tasks as fast as possible</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="text-center p-3 border rounded">
+                                <i class="fas fa-trophy fa-2x text-danger mb-2"></i>
+                                <h6>Tournaments</h6>
+                                <p class="small text-muted">Compete against other students</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Challenges -->
+    <div class="row">
+        <div class="col-12">
+            <h4 class="mb-3">Active Challenges</h4>
+        </div>
+    </div>
+
+    <div class="row">
+        {% for challenge in challenges %}
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0">{{ challenge.title }}</h6>
+                    <span class="badge bg-{{ 'primary' if challenge.challenge_type == 'quiz' else 'success' if challenge.challenge_type == 'coding' else 'warning' if challenge.challenge_type == 'speed_run' else 'danger' }}">
+                        {{ challenge.challenge_type.replace('_', ' ').title() }}
+                    </span>
+                </div>
+                <div class="card-body">
+                    <p class="card-text text-muted">{{ challenge.description }}</p>
+                    
+                    <div class="mb-3">
+                        <small class="text-muted">
+                            <i class="fas fa-book"></i> {{ challenge.subject }}
+                            <span class="ms-3">
+                                <i class="fas fa-signal"></i> {{ challenge.difficulty_level.title() }}
+                            </span>
+                        </small>
+                    </div>
+
+                    {% if challenge.time_limit %}
+                    <div class="mb-3">
+                        <small class="text-muted">
+                            <i class="fas fa-clock"></i> {{ challenge.time_limit }} minutes
+                        </small>
+                    </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <small class="text-muted">
+                            <i class="fas fa-users"></i> {{ challenge.participants }}/{{ challenge.max_participants }} participants
+                        </small>
+                    </div>
+
+                    <div class="mb-3">
+                        <small class="text-muted">
+                            <i class="fas fa-star"></i> {{ challenge.points_reward }} points reward
+                        </small>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            {% if challenge.participants >= challenge.max_participants %}
+                            <span class="text-danger">Challenge Full</span>
+                            {% else %}
+                            {{ challenge.max_participants - challenge.participants }} spots left
+                            {% endif %}
+                        </small>
+                        <a href="{{ url_for('challenge_detail', challenge_id=challenge.id) }}" 
+                           class="btn btn-sm btn-primary">
+                            View Challenge
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if not challenges %}
+    <div class="row">
+        <div class="col-12">
+            <div class="text-center py-5">
+                <i class="fas fa-trophy fa-3x text-muted mb-3"></i>
+                <h4 class="text-muted">No Active Challenges</h4>
+                <p class="text-muted">Create the first challenge to get started!</p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Leaderboard Preview -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Top Performers This Week</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="text-center">
+                                <div class="position-relative d-inline-block">
+                                    <i class="fas fa-medal fa-3x text-warning"></i>
+                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-warning text-dark">1</span>
+                                </div>
+                                <h6 class="mt-2">TopLearner1</h6>
+                                <p class="text-muted">2,450 points</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-center">
+                                <div class="position-relative d-inline-block">
+                                    <i class="fas fa-medal fa-3x text-secondary"></i>
+                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-secondary">2</span>
+                                </div>
+                                <h6 class="mt-2">CodeMaster</h6>
+                                <p class="text-muted">2,100 points</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-center">
+                                <div class="position-relative d-inline-block">
+                                    <i class="fas fa-medal fa-3x text-warning"></i>
+                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-warning text-dark">3</span>
+                                </div>
+                                <h6 class="mt-2">DataWiz</h6>
+                                <p class="text-muted">1,850 points</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create Challenge Modal -->
+<div class="modal fade" id="createChallengeModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Create Challenge</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="createChallengeForm">
+                    <div class="mb-3">
+                        <label for="challengeTitle" class="form-label">Challenge Title</label>
+                        <input type="text" class="form-control" id="challengeTitle" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="challengeDescription" class="form-label">Description</label>
+                        <textarea class="form-control" id="challengeDescription" rows="3" required></textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label for="challengeSubject" class="form-label">Subject</label>
+                            <select class="form-select" id="challengeSubject" required>
+                                <option value="">Choose a subject...</option>
+                                <option value="1">Mathematics</option>
+                                <option value="2">Physics</option>
+                                <option value="3">Chemistry</option>
+                                <option value="4">Computer Science</option>
+                                <option value="5">Biology</option>
+                                <option value="6">English</option>
+                                <option value="7">History</option>
+                                <option value="8">Geography</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="challengeType" class="form-label">Challenge Type</label>
+                            <select class="form-select" id="challengeType" required>
+                                <option value="quiz">Quiz Challenge</option>
+                                <option value="coding">Coding Challenge</option>
+                                <option value="speed_run">Speed Run</option>
+                                <option value="tournament">Tournament</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-md-4">
+                            <label for="difficultyLevel" class="form-label">Difficulty</label>
+                            <select class="form-select" id="difficultyLevel" required>
+                                <option value="beginner">Beginner</option>
+                                <option value="intermediate">Intermediate</option>
+                                <option value="advanced">Advanced</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="timeLimit" class="form-label">Time Limit (minutes)</label>
+                            <input type="number" class="form-control" id="timeLimit" min="1" max="180">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="maxParticipants" class="form-label">Max Participants</label>
+                            <input type="number" class="form-control" id="maxParticipants" value="50" min="2" max="100">
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <label for="pointsReward" class="form-label">Points Reward</label>
+                        <input type="number" class="form-control" id="pointsReward" value="100" min="10" max="1000">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="createChallenge()">Create Challenge</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function createChallenge() {
+    const data = {
+        title: document.getElementById('challengeTitle').value,
+        description: document.getElementById('challengeDescription').value,
+        subject_id: parseInt(document.getElementById('challengeSubject').value),
+        challenge_type: document.getElementById('challengeType').value,
+        difficulty_level: document.getElementById('difficultyLevel').value,
+        time_limit: parseInt(document.getElementById('timeLimit').value) || null,
+        max_participants: parseInt(document.getElementById('maxParticipants').value),
+        points_reward: parseInt(document.getElementById('pointsReward').value)
+    };
+    
+    if (!data.title || !data.description || !data.subject_id) {
+        alert('Please fill in all required fields.');
+        return;
+    }
+    
+    fetch('/api/create-challenge', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Challenge created successfully!');
+            location.reload();
+        } else {
+            alert('Error: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred while creating the challenge.');
+    });
+}
+</script>
+{% endblock %}

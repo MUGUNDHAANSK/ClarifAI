@@ -1,0 +1,482 @@
+{% extends "base.html" %}
+
+{% block title %}Progress - CLARIFAI{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-0">
+                        <i class="fas fa-chart-line me-2 text-primary"></i>Learning Progress
+                    </h1>
+                    <p class="text-muted mt-2">Track your learning journey and achievements</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <div class="btn-group" role="group">
+                        <input type="radio" class="btn-check" name="timeframe" id="week" checked>
+                        <label class="btn btn-outline-primary btn-sm" for="week">This Week</label>
+                        
+                        <input type="radio" class="btn-check" name="timeframe" id="month">
+                        <label class="btn btn-outline-primary btn-sm" for="month">This Month</label>
+                        
+                        <input type="radio" class="btn-check" name="timeframe" id="year">
+                        <label class="btn btn-outline-primary btn-sm" for="year">This Year</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Key Metrics -->
+    <div class="row mb-4">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
+                            <i class="fas fa-star fa-2x text-primary"></i>
+                        </div>
+                        <div>
+                            <h3 class="mb-0 counter" data-value="{{ user_stats.total_points }}">0</h3>
+                            <p class="text-muted mb-0">Total Points</p>
+                            <small class="text-success">
+                                <i class="fas fa-arrow-up me-1"></i>+120 this week
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-success bg-opacity-10 rounded-circle p-3 me-3">
+                            <i class="fas fa-level-up-alt fa-2x text-success"></i>
+                        </div>
+                        <div>
+                            <h3 class="mb-0">{{ user_stats.level }}</h3>
+                            <p class="text-muted mb-0">Current Level</p>
+                            <div class="progress mt-1" style="height: 6px;">
+                                <div class="progress-bar bg-success" role="progressbar" style="width: 75%" data-value="75"></div>
+                            </div>
+                            <small class="text-muted">750/1000 XP to Level {{ user_stats.level + 1 }}</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-danger bg-opacity-10 rounded-circle p-3 me-3">
+                            <i class="fas fa-fire fa-2x text-danger"></i>
+                        </div>
+                        <div>
+                            <h3 class="mb-0 counter" data-value="{{ user_stats.streak }}">0</h3>
+                            <p class="text-muted mb-0">Day Streak</p>
+                            <small class="text-success">
+                                <i class="fas fa-check-circle me-1"></i>Keep it up!
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-info bg-opacity-10 rounded-circle p-3 me-3">
+                            <i class="fas fa-question-circle fa-2x text-info"></i>
+                        </div>
+                        <div>
+                            <h3 class="mb-0 counter" data-value="47">0</h3>
+                            <p class="text-muted mb-0">Questions Asked</p>
+                            <small class="text-info">
+                                <i class="fas fa-arrow-up me-1"></i>+8 this week
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row mb-4">
+        <div class="col-lg-8 mb-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-area me-2"></i>Learning Activity
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="activityChart" height="100"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4 mb-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-pie me-2"></i>Subject Distribution
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="subjectChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Subject Progress -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0">
+                    <h5 class="mb-0">
+                        <i class="fas fa-book me-2"></i>Subject Progress
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-lg-6 mb-4">
+                            <div class="subject-progress-item">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-calculator text-primary me-3 fa-lg"></i>
+                                        <div>
+                                            <h6 class="mb-0">Mathematics</h6>
+                                            <small class="text-muted">15 questions asked</small>
+                                        </div>
+                                    </div>
+                                    <span class="badge bg-primary">85%</span>
+                                </div>
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar bg-primary" role="progressbar" style="width: 85%" data-value="85"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-lg-6 mb-4">
+                            <div class="subject-progress-item">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-atom text-success me-3 fa-lg"></i>
+                                        <div>
+                                            <h6 class="mb-0">Physics</h6>
+                                            <small class="text-muted">12 questions asked</small>
+                                        </div>
+                                    </div>
+                                    <span class="badge bg-success">72%</span>
+                                </div>
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar bg-success" role="progressbar" style="width: 72%" data-value="72"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-lg-6 mb-4">
+                            <div class="subject-progress-item">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-flask text-info me-3 fa-lg"></i>
+                                        <div>
+                                            <h6 class="mb-0">Chemistry</h6>
+                                            <small class="text-muted">8 questions asked</small>
+                                        </div>
+                                    </div>
+                                    <span class="badge bg-info">68%</span>
+                                </div>
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar bg-info" role="progressbar" style="width: 68%" data-value="68"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-lg-6 mb-4">
+                            <div class="subject-progress-item">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-laptop-code text-warning me-3 fa-lg"></i>
+                                        <div>
+                                            <h6 class="mb-0">Computer Science</h6>
+                                            <small class="text-muted">10 questions asked</small>
+                                        </div>
+                                    </div>
+                                    <span class="badge bg-warning text-dark">91%</span>
+                                </div>
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar bg-warning" role="progressbar" style="width: 91%" data-value="91"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity & Goals -->
+    <div class="row">
+        <div class="col-lg-8 mb-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0">
+                    <h5 class="mb-0">
+                        <i class="fas fa-history me-2"></i>Recent Activity
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="activity-timeline">
+                        <div class="activity-item d-flex align-items-start mb-3">
+                            <div class="activity-time text-muted me-3" style="min-width: 80px;">
+                                <small>2 hours ago</small>
+                            </div>
+                            <div class="activity-icon bg-primary bg-opacity-10 rounded-circle me-3 p-2">
+                                <i class="fas fa-question-circle text-primary"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="fw-semibold">Asked about calculus derivatives</div>
+                                <small class="text-muted">Mathematics • +10 points</small>
+                            </div>
+                        </div>
+                        
+                        <div class="activity-item d-flex align-items-start mb-3">
+                            <div class="activity-time text-muted me-3" style="min-width: 80px;">
+                                <small>5 hours ago</small>
+                            </div>
+                            <div class="activity-icon bg-success bg-opacity-10 rounded-circle me-3 p-2">
+                                <i class="fas fa-upload text-success"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="fw-semibold">Uploaded physics notes</div>
+                                <small class="text-muted">Physics • +25 points</small>
+                            </div>
+                        </div>
+                        
+                        <div class="activity-item d-flex align-items-start mb-3">
+                            <div class="activity-time text-muted me-3" style="min-width: 80px;">
+                                <small>1 day ago</small>
+                            </div>
+                            <div class="activity-icon bg-warning bg-opacity-10 rounded-circle me-3 p-2">
+                                <i class="fas fa-medal text-warning"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="fw-semibold">Earned "Curious Learner" badge</div>
+                                <small class="text-muted">Achievement unlocked</small>
+                            </div>
+                        </div>
+                        
+                        <div class="activity-item d-flex align-items-start mb-3">
+                            <div class="activity-time text-muted me-3" style="min-width: 80px;">
+                                <small>2 days ago</small>
+                            </div>
+                            <div class="activity-icon bg-info bg-opacity-10 rounded-circle me-3 p-2">
+                                <i class="fas fa-question-circle text-info"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="fw-semibold">Solved chemistry problem</div>
+                                <small class="text-muted">Chemistry • +15 points</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4 mb-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0">
+                    <h5 class="mb-0">
+                        <i class="fas fa-target me-2"></i>Learning Goals
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="goal-item mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6 class="mb-0">Weekly Questions</h6>
+                            <span class="text-primary fw-bold">8/10</span>
+                        </div>
+                        <div class="progress mb-2" style="height: 8px;">
+                            <div class="progress-bar bg-primary" role="progressbar" style="width: 80%" data-value="80"></div>
+                        </div>
+                        <small class="text-muted">2 more questions to reach your goal!</small>
+                    </div>
+                    
+                    <div class="goal-item mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6 class="mb-0">Study Streak</h6>
+                            <span class="text-danger fw-bold">{{ user_stats.streak }}/7</span>
+                        </div>
+                        <div class="progress mb-2" style="height: 8px;">
+                            <div class="progress-bar bg-danger" role="progressbar" style="width: 0%" data-value="{{ (user_stats.streak / 7 * 100)|round|int }}"></div>
+                        </div>
+                        <small class="text-muted">Keep learning daily!</small>
+                    </div>
+                    
+                    <div class="goal-item mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6 class="mb-0">Monthly Points</h6>
+                            <span class="text-success fw-bold">{{ user_stats.total_points }}/1000</span>
+                        </div>
+                        <div class="progress mb-2" style="height: 8px;">
+                            <div class="progress-bar bg-success" role="progressbar" style="width: 0%" data-value="{{ (user_stats.total_points / 1000 * 100)|round|int }}"></div>
+                        </div>
+                        <small class="text-muted">{{ 1000 - user_stats.total_points }} points to go!</small>
+                    </div>
+                    
+                    <div class="text-center">
+                        <button class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-plus me-2"></i>Set New Goal
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize charts
+    initActivityChart();
+    initSubjectChart();
+    
+    // Animate counters
+    const counters = document.querySelectorAll('.counter');
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const counter = entry.target;
+                const target = parseInt(counter.getAttribute('data-value'));
+                CLARIFAI.animateCounter(counter, target);
+                observer.unobserve(counter);
+            }
+        });
+    });
+    
+    counters.forEach(counter => observer.observe(counter));
+    
+    // Animate progress bars
+    const progressBars = document.querySelectorAll('.progress-bar[data-value]');
+    const progressObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const bar = entry.target;
+                const targetValue = parseInt(bar.getAttribute('data-value'));
+                CLARIFAI.animateProgressBar(bar, targetValue);
+                progressObserver.unobserve(bar);
+            }
+        });
+    });
+    
+    progressBars.forEach(bar => progressObserver.observe(bar));
+    
+    // Timeframe filter
+    document.querySelectorAll('input[name="timeframe"]').forEach(radio => {
+        radio.addEventListener('change', function() {
+            updateChartsForTimeframe(this.id);
+        });
+    });
+});
+
+function initActivityChart() {
+    const ctx = document.getElementById('activityChart').getContext('2d');
+    
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+            datasets: [{
+                label: 'Questions Asked',
+                data: [3, 5, 2, 8, 4, 6, 7],
+                borderColor: '#007bff',
+                backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                tension: 0.4,
+                fill: true
+            }, {
+                label: 'Points Earned',
+                data: [30, 50, 20, 80, 40, 60, 70],
+                borderColor: '#28a745',
+                backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(0,0,0,0.1)'
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+}
+
+function initSubjectChart() {
+    const ctx = document.getElementById('subjectChart').getContext('2d');
+    
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Mathematics', 'Physics', 'Chemistry', 'Computer Science'],
+            datasets: [{
+                data: [35, 25, 20, 20],
+                backgroundColor: [
+                    '#007bff',
+                    '#28a745',
+                    '#17a2b8',
+                    '#ffc107'
+                ],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        padding: 20,
+                        usePointStyle: true
+                    }
+                }
+            }
+        }
+    });
+}
+
+function updateChartsForTimeframe(timeframe) {
+    CLARIFAI.showNotification(`Updated charts for ${timeframe}`, 'info', 2000);
+    // In a real app, this would fetch new data and update the charts
+}
+</script>
+{% endblock %}

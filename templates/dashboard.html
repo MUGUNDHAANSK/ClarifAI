@@ -1,0 +1,378 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - CLARIFAI Learning Platform{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Hero Section -->
+    <div class="hero-section bg-gradient text-white rounded-4 p-5 mb-4" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+        <div class="row align-items-center">
+            <div class="col-lg-7">
+                <h1 class="display-4 fw-bold mb-3">Welcome to CLARIFAI</h1>
+                <p class="lead mb-4">Your AI-Powered Learning Journey Starts Here</p>
+                <p class="mb-4">Access premium courses, video sessions, AI-powered tutoring, and join a vibrant community of learners.</p>
+                <div class="d-flex gap-3 flex-wrap">
+                    <a href="{{ url_for('subjects') }}" class="btn btn-light btn-lg">
+                        <i class="fas fa-book-open me-2"></i>Browse Courses
+                    </a>
+                    <a href="{{ url_for('video_sessions_page') }}" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-play-circle me-2"></i>Watch Videos
+                    </a>
+                    <a href="{{ url_for('forums') }}" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-comments me-2"></i>Join Forums
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-5 text-center">
+                <div class="stats-grid">
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <div class="stat-card">
+                                <h3 class="fw-bold">{{ stats.total_courses }}+</h3>
+                                <p class="mb-0">Courses</p>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="stat-card">
+                                <h3 class="fw-bold">{{ stats.video_sessions }}+</h3>
+                                <p class="mb-0">Video Sessions</p>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="stat-card">
+                                <h3 class="fw-bold">{{ stats.active_forums }}</h3>
+                                <p class="mb-0">Active Forums</p>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="stat-card">
+                                <h3 class="fw-bold">24/7</h3>
+                                <p class="mb-0">AI Support</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Quick Actions -->
+    <div class="quick-actions mb-4">
+        <div class="row g-3">
+            <div class="col-md-3">
+                <div class="action-card bg-white rounded-3 shadow-sm p-4 text-center">
+                    <div class="icon-wrapper bg-primary bg-gradient rounded-circle mb-3 mx-auto" style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-graduation-cap fa-2x text-white"></i>
+                    </div>
+                    <h5 class="fw-bold">My Courses</h5>
+                    <p class="text-muted small">{{ stats.completed_courses }}/{{ stats.total_courses }} completed</p>
+                    <a href="{{ url_for('subjects') }}" class="btn btn-sm btn-primary">View All</a>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="action-card bg-white rounded-3 shadow-sm p-4 text-center">
+                    <div class="icon-wrapper bg-success bg-gradient rounded-circle mb-3 mx-auto" style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-video fa-2x text-white"></i>
+                    </div>
+                    <h5 class="fw-bold">Video Library</h5>
+                    <p class="text-muted small">{{ stats.total_hours }} hours watched</p>
+                    <a href="{{ url_for('video_sessions_page') }}" class="btn btn-sm btn-success">Browse</a>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="action-card bg-white rounded-3 shadow-sm p-4 text-center">
+                    <div class="icon-wrapper bg-info bg-gradient rounded-circle mb-3 mx-auto" style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-folder-open fa-2x text-white"></i>
+                    </div>
+                    <h5 class="fw-bold">Study Materials</h5>
+                    <p class="text-muted small">{{ stats.certificates }} files uploaded</p>
+                    <a href="{{ url_for('dashboard_study_materials') }}" class="btn btn-sm btn-info">Manage Files</a>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="action-card bg-white rounded-3 shadow-sm p-4 text-center">
+                    <div class="icon-wrapper bg-warning bg-gradient rounded-circle mb-3 mx-auto" style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-chart-line fa-2x text-white"></i>
+                    </div>
+                    <h5 class="fw-bold">Progress Tracker</h5>
+                    <p class="text-muted small">Track your learning</p>
+                    <a href="{{ url_for('dashboard_progress') }}" class="btn btn-sm btn-warning">View Progress</a>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="action-card bg-white rounded-3 shadow-sm p-4 text-center">
+                    <div class="icon-wrapper bg-danger bg-gradient rounded-circle mb-3 mx-auto" style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-robot fa-2x text-white"></i>
+                    </div>
+                    <h5 class="fw-bold">AI Chat</h5>
+                    <p class="text-muted small">Get instant help</p>
+                    <a href="{{ url_for('chat') }}" class="btn btn-sm btn-danger">Start Chat</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Featured Courses -->
+    <div class="featured-courses mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="fw-bold">Featured Courses</h2>
+            <a href="{{ url_for('subjects') }}" class="btn btn-outline-primary">View All <i class="fas fa-arrow-right ms-1"></i></a>
+        </div>
+        <div class="row g-4">
+            {% for course in featured_courses %}
+            <div class="col-lg-4">
+                <div class="course-card bg-white rounded-3 shadow-sm overflow-hidden">
+                    <div class="course-image position-relative">
+                        <img src="https://via.placeholder.com/400x200" class="w-100" alt="{{ course.title }}">
+                        <div class="course-badge position-absolute top-0 end-0 m-2">
+                            <span class="badge bg-warning text-dark">FEATURED</span>
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <h5 class="fw-bold mb-2">{{ course.title }}</h5>
+                        <p class="text-muted small mb-3">{{ course.instructor }}</p>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div class="rating">
+                                <i class="fas fa-star text-warning"></i>
+                                <span class="fw-bold">{{ course.rating }}</span>
+                                <span class="text-muted small">({{ course.students }} students)</span>
+                            </div>
+                        </div>
+                        <div class="progress mb-3" style="height: 8px;">
+                            <div class="progress-bar bg-success" role="progressbar" style="width: 0%"></div>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span class="text-muted small">0% complete</span>
+                            <a href="{{ url_for('subjects') }}" class="btn btn-sm btn-primary">Continue</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    <!-- Learning Path Progress -->
+    <div class="learning-path mb-5">
+        <h2 class="fw-bold mb-3">Your Learning Path</h2>
+        <div class="bg-white rounded-3 shadow-sm p-4">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h5 class="fw-bold mb-2">Python Developer Path</h5>
+                    <p class="text-muted mb-3">Master Python from basics to advanced concepts</p>
+                    <div class="progress mb-2" style="height: 10px;">
+                        <div class="progress-bar bg-gradient" style="width: 0%; background: linear-gradient(90deg, #667eea, #764ba2);"></div>
+                    </div>
+                    <p class="text-muted small">0% Complete • 0 of 18 modules finished</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <div class="mb-2">
+                        <span class="badge bg-success me-2">0 Completed</span>
+                        <span class="badge bg-warning text-dark me-2">0 In Progress</span>
+                        <span class="badge bg-secondary">18 Locked</span>
+                    </div>
+                    <a href="{{ url_for('dashboard_progress') }}" class="btn btn-primary">View Full Progress</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Recent Activity & Stats -->
+    <div class="row">
+        <div class="col-lg-8 mb-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 pb-0">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-clock me-2 text-primary"></i>Recent Activity
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="activity-feed">
+                        <div class="activity-item d-flex align-items-center mb-3">
+                            <div class="activity-icon bg-primary bg-opacity-10 rounded-circle me-3">
+                                <i class="fas fa-question-circle text-primary"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="fw-semibold">Asked about calculus derivatives</div>
+                                <small class="text-muted">2 hours ago</small>
+                            </div>
+                            <span class="badge bg-primary">+10 pts</span>
+                        </div>
+                        <div class="activity-item d-flex align-items-center mb-3">
+                            <div class="activity-icon bg-success bg-opacity-10 rounded-circle me-3">
+                                <i class="fas fa-upload text-success"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="fw-semibold">Uploaded physics notes</div>
+                                <small class="text-muted">1 day ago</small>
+                            </div>
+                            <span class="badge bg-success">+25 pts</span>
+                        </div>
+                        <div class="activity-item d-flex align-items-center mb-3">
+                            <div class="activity-icon bg-warning bg-opacity-10 rounded-circle me-3">
+                                <i class="fas fa-medal text-warning"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="fw-semibold">Earned "Curious Learner" badge</div>
+                                <small class="text-muted">2 days ago</small>
+                            </div>
+                            <span class="badge bg-warning">Badge!</span>
+                        </div>
+                    </div>
+                    <div class="text-center mt-3">
+                        <a href="{{ url_for('progress') }}" class="btn btn-outline-primary btn-sm">
+                            View All Activity
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 mb-4">
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-header bg-white border-0 pb-0">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-fire me-2 text-danger"></i>Learning Streak
+                    </h5>
+                </div>
+                <div class="card-body text-center">
+                    <div class="streak-counter">
+                        <div class="display-4 fw-bold text-danger mb-2">0</div>
+                        <p class="text-muted mb-0">Days in a row!</p>
+                        <small class="text-success">
+                            <i class="fas fa-seedling me-1"></i>Start your learning journey!
+                        </small>
+                    </div>
+                </div>
+            </div>
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 pb-0">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-star me-2 text-warning"></i>Latest Achievement
+                    </h5>
+                </div>
+                <div class="card-body text-center">
+                    <div class="achievement-showcase">
+                        <div class="achievement-icon mb-2">
+                            <i class="fas fa-medal fa-3x text-warning"></i>
+                        </div>
+                        <h6 class="fw-bold">Curious Learner</h6>
+                        <small class="text-muted">Asked 10 questions</small>
+                        <div class="mt-2">
+                            <a href="{{ url_for('achievements') }}" class="btn btn-outline-warning btn-sm">
+                                View All Badges
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Study Subjects -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <h2 class="h4 mb-3">Popular Study Topics</h2>
+        </div>
+        <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+            <a href="{{ url_for('subject_chat', subject_name='mathematics') }}" class="text-decoration-none">
+                <div class="card subject-card border-0 shadow-sm h-100">
+                    <div class="card-body text-center p-3">
+                        <i class="fas fa-calculator fa-2x text-primary mb-2"></i>
+                        <h6 class="card-title">Mathematics</h6>
+                        <small class="text-muted">Algebra, Calculus, Geometry</small>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+            <a href="{{ url_for('subject_chat', subject_name='physics') }}" class="text-decoration-none">
+                <div class="card subject-card border-0 shadow-sm h-100">
+                    <div class="card-body text-center p-3">
+                        <i class="fas fa-atom fa-2x text-success mb-2"></i>
+                        <h6 class="card-title">Physics</h6>
+                        <small class="text-muted">Mechanics, Thermodynamics</small>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+            <a href="{{ url_for('subject_chat', subject_name='chemistry') }}" class="text-decoration-none">
+                <div class="card subject-card border-0 shadow-sm h-100">
+                    <div class="card-body text-center p-3">
+                        <i class="fas fa-flask fa-2x text-info mb-2"></i>
+                        <h6 class="card-title">Chemistry</h6>
+                        <small class="text-muted">Organic, Inorganic</small>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+            <a href="{{ url_for('subject_chat', subject_name='biology') }}" class="text-decoration-none">
+                <div class="card subject-card border-0 shadow-sm h-100">
+                    <div class="card-body text-center p-3">
+                        <i class="fas fa-dna fa-2x text-warning mb-2"></i>
+                        <h6 class="card-title">Biology</h6>
+                        <small class="text-muted">Cell Biology, Genetics</small>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+            <a href="{{ url_for('subject_chat', subject_name='computer-science') }}" class="text-decoration-none">
+                <div class="card subject-card border-0 shadow-sm h-100">
+                    <div class="card-body text-center p-3">
+                        <i class="fas fa-laptop-code fa-2x text-danger mb-2"></i>
+                        <h6 class="card-title">Computer Science</h6>
+                        <small class="text-muted">Programming, Algorithms</small>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+            <a href="{{ url_for('subject_chat', subject_name='history') }}" class="text-decoration-none">
+                <div class="card subject-card border-0 shadow-sm h-100">
+                    <div class="card-body text-center p-3">
+                        <i class="fas fa-landmark fa-2x text-secondary mb-2"></i>
+                        <h6 class="card-title">History</h6>
+                        <small class="text-muted">World History, Ancient Civilizations</small>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Add some interactive effects
+document.addEventListener('DOMContentLoaded', function() {
+    // Animate cards on hover
+    const cards = document.querySelectorAll('.action-card, .subject-card');
+    cards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-5px)';
+            this.style.transition = 'transform 0.3s ease';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+        });
+    });
+    
+    // Update user stats periodically
+    setInterval(updateUserStats, 30000); // Every 30 seconds
+});
+
+function updateUserStats() {
+    fetch('/api/user-stats')
+        .then(response => response.json())
+        .then(data => {
+            // Update stats in the welcome banner
+            const statsElements = document.querySelectorAll('.stats-quick .h3');
+            if (statsElements.length >= 3) {
+                statsElements[0].textContent = data.points;
+                statsElements[1].textContent = data.level;
+                statsElements[2].textContent = data.badges;
+            }
+        })
+        .catch(error => console.log('Stats update failed:', error));
+}
+</script>
+{% endblock %}

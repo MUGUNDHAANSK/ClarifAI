@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Subjects - CLARIFAI{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="h2 fw-bold text-primary">
+                        <i class="fas fa-book-open me-2"></i>Study Subjects
+                    </h1>
+                    <p class="text-muted">Choose a subject to start learning with AI assistance</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        {% for subject in subjects %}
+        <div class="col-lg-3 col-md-4 col-sm-6">
+            <div class="card subject-card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="subject-icon mb-3">
+                        <i class="{{ subject.icon }} fa-3x text-{{ subject.color }}"></i>
+                    </div>
+                    <h5 class="card-title fw-bold">{{ subject.name }}</h5>
+                    <p class="card-text text-muted small">{{ subject.description }}</p>
+                    
+                    <div class="subject-stats mb-3">
+                        <div class="row text-center">
+                            <div class="col-6">
+                                <div class="stat-item">
+                                    <i class="fas fa-question-circle text-info"></i>
+                                    <small class="d-block">Questions</small>
+                                    <strong>{{ subject_stats.get(subject.id, {}).get('questions', 0) }}</strong>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="stat-item">
+                                    <i class="fas fa-file-upload text-success"></i>
+                                    <small class="d-block">Materials</small>
+                                    <strong>{{ subject_stats.get(subject.id, {}).get('uploads', 0) }}</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('subject_detail', slug=subject.slug) }}" 
+                           class="btn btn-{{ subject.color }} btn-sm">
+                            <i class="fas fa-arrow-right me-1"></i>Explore
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+.subject-card {
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.subject-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15) !important;
+}
+
+.subject-icon {
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.stat-item {
+    padding: 0.5rem 0;
+}
+
+.stat-item i {
+    font-size: 1.2rem;
+    margin-bottom: 0.25rem;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,20 @@
+# Ignore docs and environment files
+*.md
+*.MD
+*.txt
+.env
+.env.*
+# Node.js
+node_modules/
+package.json
+package-lock.json
+yarn.lock
+# Python
+__pycache__/
+*.pyc
+instance/clarifai.db
+uploads/
+logs/
+# OS files
+.DS_Store
+Thumbs.db

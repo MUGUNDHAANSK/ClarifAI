@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Chat Debug - CLARIFAI{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <h2>Chat Debug Page</h2>
+            <div class="card">
+                <div class="card-body">
+                    <div id="chatMessages" style="height: 300px; overflow-y: auto; border: 1px solid #ccc; padding: 10px; margin-bottom: 10px;">
+                        <div class="text-center text-muted">
+                            <p>Debug messages will appear here...</p>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="messageInput" placeholder="Type your message...">
+                        <button class="btn btn-primary" onclick="sendTestMessage()">Send Test</button>
+                    </div>
+                    
+                    <div class="mt-3">
+                        <button class="btn btn-secondary" onclick="testAPI()">Test API Direct</button>
+                        <button class="btn btn-info" onclick="clearMessages()">Clear</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function addMessage(message, type = 'info') {
+    const chatContainer = document.getElementById('chatMessages');
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `alert alert-${type} mb-2`;
+    messageDiv.innerHTML = `<strong>${new Date().toLocaleTimeString()}:</strong> ${message}`;
+    chatContainer.appendChild(messageDiv);
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+}
+
+function clearMessages() {
+    document.getElementById('chatMessages').innerHTML = '<div class="text-center text-muted"><p>Debug messages will appear here...</p></div>';
+}
+
+function testAPI() {
+    addMessage('Testing API directly...', 'info');
+    
+    fetch('/api/chat', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            message: 'Hello from debug test',
+            subject_prompt: '',
+            session_id: null
+        })
+    })
+    .then(response => {
+        addMessage(`API Response Status: ${response.status}`, response.ok ? 'success' : 'danger');
+        return response.json();
+    })
+    .then(data => {
+        addMessage(`API Response Data: ${JSON.stringify(data, null, 2)}`, 'success');
+    })
+    .catch(error => {
+        addMessage(`API Error: ${error.message}`, 'danger');
+        console.error('API Error:', error);
+    });
+}
+
+function sendTestMessage() {
+    const messageInput = document.getElementById('messageInput');
+    const message = messageInput.value.trim();
+    
+    if (!message) {
+        addMessage('Please enter a message', 'warning');
+        return;
+    }
+    
+    addMessage(`Sending message: "${message}"`, 'info');
+    
+    fetch('/api/chat', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            message: message,
+            subject_prompt: '',
+            session_id: null
+        })
+    })
+    .then(response => {
+        addMessage(`Response Status: ${response.status}`, response.ok ? 'success' : 'danger');
+        return response.json();
+    })
+    .then(data => {
+        addMessage(`Bot Response: ${data.message}`, 'success');
+        if (data.session_id) {
+            addMessage(`Session ID: ${data.session_id}`, 'info');
+        }
+    })
+    .catch(error => {
+        addMessage(`Error: ${error.message}`, 'danger');
+        console.error('Error:', error);
+    });
+    
+    messageInput.value = '';
+}
+
+// Test on page load
+document.addEventListener('DOMContentLoaded', function() {
+    addMessage('Debug page loaded successfully', 'success');
+    addMessage('Click "Test API Direct" to test the API', 'info');
+});
+</script>
+{% endblock %}

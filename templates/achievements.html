@@ -1,0 +1,443 @@
+{% extends "base.html" %}
+
+{% block title %}Achievements - CLARIFAI{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="text-center">
+                <h1 class="h2 mb-2">
+                    <i class="fas fa-medal me-2 text-warning"></i>Achievements & Badges
+                </h1>
+                <p class="text-muted">Unlock badges by completing learning milestones</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Progress Overview -->
+    <div class="row mb-4">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="bg-warning bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                        <i class="fas fa-medal fa-2x text-warning"></i>
+                    </div>
+                    <h3 class="mb-1">{{ badges|selectattr('earned')|list|length }}</h3>
+                    <p class="text-muted mb-0">Badges Earned</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                        <i class="fas fa-target fa-2x text-primary"></i>
+                    </div>
+                    <h3 class="mb-1">{{ badges|length }}</h3>
+                    <p class="text-muted mb-0">Total Available</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="bg-success bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                        <i class="fas fa-percentage fa-2x text-success"></i>
+                    </div>
+                    <h3 class="mb-1">{{ ((badges|selectattr('earned')|list|length / badges|length) * 100)|round|int }}%</h3>
+                    <p class="text-muted mb-0">Completion Rate</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="bg-info bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                        <i class="fas fa-star fa-2x text-info"></i>
+                    </div>
+                    <h3 class="mb-1">{{ badges|selectattr('earned')|list|length * 50 }}</h3>
+                    <p class="text-muted mb-0">Badge Points</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Achievement Categories -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-center">
+                <div class="btn-group" role="group">
+                    <input type="radio" class="btn-check" name="category" id="all" checked>
+                    <label class="btn btn-outline-primary" for="all">All Badges</label>
+                    
+                    <input type="radio" class="btn-check" name="category" id="learning">
+                    <label class="btn btn-outline-primary" for="learning">Learning</label>
+                    
+                    <input type="radio" class="btn-check" name="category" id="engagement">
+                    <label class="btn btn-outline-primary" for="engagement">Engagement</label>
+                    
+                    <input type="radio" class="btn-check" name="category" id="milestone">
+                    <label class="btn btn-outline-primary" for="milestone">Milestones</label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Badges Grid -->
+    <div class="row" id="badgesGrid">
+        {% for badge in badges %}
+        <div class="col-lg-4 col-md-6 mb-4 badge-item" data-category="{% if 'Question' in badge.name or 'Learner' in badge.name %}learning{% elif 'Streak' in badge.name or 'Contributor' in badge.name %}engagement{% else %}milestone{% endif %}">
+            <div class="card achievement-badge border-0 shadow-sm h-100 {% if badge.earned %}earned{% else %}not-earned{% endif %}">
+                <div class="card-body text-center p-4">
+                    <div class="achievement-icon mb-3">
+                        <div class="icon-wrapper">
+                            <span style="font-size: 4rem;">{{ badge.icon }}</span>
+                            {% if badge.earned %}
+                                <div class="earned-checkmark">
+                                    <i class="fas fa-check-circle text-success"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <h5 class="card-title mb-2">{{ badge.name }}</h5>
+                    <p class="card-text text-muted mb-3">{{ badge.description }}</p>
+                    
+                    {% if badge.earned %}
+                        <div class="badge-status">
+                            <span class="badge bg-success bg-opacity-10 text-success px-3 py-2">
+                                <i class="fas fa-trophy me-2"></i>Earned!
+                            </span>
+                            <small class="d-block text-muted mt-2">Congratulations! 🎉</small>
+                        </div>
+                    {% else %}
+                        <div class="badge-status">
+                            <span class="badge bg-secondary bg-opacity-10 text-secondary px-3 py-2">
+                                <i class="fas fa-lock me-2"></i>Locked
+                            </span>
+                            {% if badge.name == 'Knowledge Seeker' %}
+                                <div class="progress mt-3" style="height: 8px;">
+                                    <div class="progress-bar bg-info" role="progressbar" style="width: 60%" data-value="60"></div>
+                                </div>
+                                <small class="d-block text-muted mt-1">300/500 points</small>
+                            {% elif badge.name == 'Streak Master' %}
+                                <div class="progress mt-3" style="height: 8px;">
+                                    <div class="progress-bar bg-danger" role="progressbar" style="width: 43%" data-value="43"></div>
+                                </div>
+                                <small class="d-block text-muted mt-1">3/7 days</small>
+                            {% else %}
+                                <small class="d-block text-muted mt-2">Keep learning to unlock!</small>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        
+        <!-- Additional Badges -->
+        <div class="col-lg-4 col-md-6 mb-4 badge-item" data-category="learning">
+            <div class="card achievement-badge border-0 shadow-sm h-100 not-earned">
+                <div class="card-body text-center p-4">
+                    <div class="achievement-icon mb-3">
+                        <div class="icon-wrapper">
+                            <span style="font-size: 4rem;">🧠</span>
+                        </div>
+                    </div>
+                    <h5 class="card-title mb-2">Brain Trainer</h5>
+                    <p class="card-text text-muted mb-3">Complete 50 practice questions</p>
+                    <div class="badge-status">
+                        <span class="badge bg-secondary bg-opacity-10 text-secondary px-3 py-2">
+                            <i class="fas fa-lock me-2"></i>Locked
+                        </span>
+                        <div class="progress mt-3" style="height: 8px;">
+                            <div class="progress-bar bg-primary" role="progressbar" style="width: 24%" data-value="24"></div>
+                        </div>
+                        <small class="d-block text-muted mt-1">12/50 questions</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4 col-md-6 mb-4 badge-item" data-category="engagement">
+            <div class="card achievement-badge border-0 shadow-sm h-100 not-earned">
+                <div class="card-body text-center p-4">
+                    <div class="achievement-icon mb-3">
+                        <div class="icon-wrapper">
+                            <span style="font-size: 4rem;">🌟</span>
+                        </div>
+                    </div>
+                    <h5 class="card-title mb-2">Rising Star</h5>
+                    <p class="card-text text-muted mb-3">Reach the top 10 on leaderboard</p>
+                    <div class="badge-status">
+                        <span class="badge bg-secondary bg-opacity-10 text-secondary px-3 py-2">
+                            <i class="fas fa-lock me-2"></i>Locked
+                        </span>
+                        <small class="d-block text-muted mt-2">Current rank: #4</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4 col-md-6 mb-4 badge-item" data-category="milestone">
+            <div class="card achievement-badge border-0 shadow-sm h-100 earned">
+                <div class="card-body text-center p-4">
+                    <div class="achievement-icon mb-3">
+                        <div class="icon-wrapper">
+                            <span style="font-size: 4rem;">🎯</span>
+                            <div class="earned-checkmark">
+                                <i class="fas fa-check-circle text-success"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <h5 class="card-title mb-2">First Steps</h5>
+                    <p class="card-text text-muted mb-3">Complete your first learning session</p>
+                    <div class="badge-status">
+                        <span class="badge bg-success bg-opacity-10 text-success px-3 py-2">
+                            <i class="fas fa-trophy me-2"></i>Earned!
+                        </span>
+                        <small class="d-block text-muted mt-2">Welcome to StudyBot! 🎉</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Achievements -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0">
+                    <h5 class="mb-0">
+                        <i class="fas fa-history me-2"></i>Recent Achievements
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-success">
+                                <i class="fas fa-medal text-white"></i>
+                            </div>
+                            <div class="timeline-content">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <h6 class="mb-1">🤔 Curious Learner</h6>
+                                        <p class="text-muted mb-0">Asked 10 questions</p>
+                                    </div>
+                                    <small class="text-muted">2 days ago</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-primary">
+                                <i class="fas fa-medal text-white"></i>
+                            </div>
+                            <div class="timeline-content">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <h6 class="mb-1">📚 Study Buddy</h6>
+                                        <p class="text-muted mb-0">Uploaded your first study material</p>
+                                    </div>
+                                    <small class="text-muted">1 week ago</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-warning">
+                                <i class="fas fa-medal text-white"></i>
+                            </div>
+                            <div class="timeline-content">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <h6 class="mb-1">🎯 First Question</h6>
+                                        <p class="text-muted mb-0">Asked your first question</p>
+                                    </div>
+                                    <small class="text-muted">2 weeks ago</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<style>
+.achievement-badge {
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.achievement-badge:hover {
+    transform: translateY(-5px);
+}
+
+.achievement-badge.earned {
+    background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+    border: 2px solid #ffc107 !important;
+}
+
+.achievement-badge.not-earned {
+    background: #f8f9fa;
+    border: 2px solid #e9ecef !important;
+    opacity: 0.7;
+}
+
+.icon-wrapper {
+    position: relative;
+    display: inline-block;
+}
+
+.earned-checkmark {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: white;
+    border-radius: 50%;
+    padding: 2px;
+    font-size: 1.5rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #dee2e6;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 30px;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -22px;
+    top: 0;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 3px solid white;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.timeline-content {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    border: 1px solid #e9ecef;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.progress {
+    border-radius: 10px;
+}
+
+.progress-bar {
+    border-radius: 10px;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Category filtering
+    document.querySelectorAll('input[name="category"]').forEach(radio => {
+        radio.addEventListener('change', function() {
+            const category = this.id;
+            const badges = document.querySelectorAll('.badge-item');
+            
+            badges.forEach(badge => {
+                if (category === 'all' || badge.getAttribute('data-category') === category) {
+                    badge.style.display = 'block';
+                    badge.classList.add('fade-in-up');
+                } else {
+                    badge.style.display = 'none';
+                }
+            });
+        });
+    });
+    
+    // Badge click effects
+    document.querySelectorAll('.achievement-badge').forEach(badge => {
+        badge.addEventListener('click', function() {
+            const isEarned = this.classList.contains('earned');
+            const badgeName = this.querySelector('.card-title').textContent;
+            
+            if (isEarned) {
+                CLARIFAI.showNotification(`🎉 You've earned the "${badgeName}" badge!`, 'success');
+            } else {
+                CLARIFAI.showNotification(`Keep working towards the "${badgeName}" badge!`, 'info');
+            }
+        });
+    });
+    
+    // Animate progress bars
+    const progressBars = document.querySelectorAll('.progress-bar[data-value]');
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const bar = entry.target;
+                const targetValue = parseInt(bar.getAttribute('data-value'));
+                CLARIFAI.animateProgressBar(bar, targetValue);
+                observer.unobserve(bar);
+            }
+        });
+    });
+    
+    progressBars.forEach(bar => observer.observe(bar));
+    
+    // Add sparkle effect to earned badges
+    document.querySelectorAll('.achievement-badge.earned').forEach(badge => {
+        badge.addEventListener('mouseenter', function() {
+            createSparkles(this);
+        });
+    });
+});
+
+function createSparkles(element) {
+    for (let i = 0; i < 5; i++) {
+        setTimeout(() => {
+            const sparkle = document.createElement('div');
+            sparkle.innerHTML = '✨';
+            sparkle.style.position = 'absolute';
+            sparkle.style.pointerEvents = 'none';
+            sparkle.style.fontSize = '20px';
+            sparkle.style.zIndex = '1000';
+            
+            const rect = element.getBoundingClientRect();
+            sparkle.style.left = (rect.left + Math.random() * rect.width) + 'px';
+            sparkle.style.top = (rect.top + Math.random() * rect.height) + 'px';
+            
+            document.body.appendChild(sparkle);
+            
+            // Animate sparkle
+            sparkle.animate([
+                { transform: 'translateY(0px) scale(0)', opacity: 1 },
+                { transform: 'translateY(-50px) scale(1)', opacity: 0 }
+            ], {
+                duration: 1000,
+                easing: 'ease-out'
+            }).onfinish = () => sparkle.remove();
+        }, i * 100);
+    }
+}
+</script>
+{% endblock %}
